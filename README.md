@@ -40,7 +40,7 @@ Kampus 3D di browser: tiga ruang ujian (Hardware, Aplikasi & Desain, Jaringan & 
 
 | Kode | Penyebab | Perbaikan |
 |---|---|---|
-| `auth/operation-not-allowed` | Anonymous belum aktif | Langkah 1 |
+| `auth/operation-not-allowed` atau `auth/admin-restricted-operation` | Anonymous belum aktif | Langkah 1 |
 | `auth/unauthorized-domain` | Domain belum diizinkan | Langkah 5 |
 | `auth/api-key-not-valid...` | `apiKey` salah | Salin ulang config dari Project settings |
 | `timeout` | SDK gagal dimuat, internet lambat, atau `databaseURL` salah | Cek Console browser (F12), langkah 3 |
