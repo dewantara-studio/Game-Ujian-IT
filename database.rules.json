@@ -1,0 +1,169 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$u": {
+        ".validate": "$u.matches(/^[a-z0-9]{3,16}$/) && newData.hasChildren(['pub','ph']) && (newData.child('pub').child('role').val() === 'student' || newData.child('ac').val() === '3df705f584e75d039e41ad88b5910115ed5990ea8cd6cfc0b0dc2eb559de5577')",
+        ".write": "auth != null && (!data.exists() || root.child('sessions').child(auth.uid).child('u').val() === $u)",
+        "pub": {
+          ".read": "auth != null",
+          "role": {
+            ".validate": "newData.val() === 'student' || newData.val() === 'admin'"
+          },
+          "salt": {
+            ".validate": "newData.isString() && newData.val().length >= 8 && newData.val().length <= 32"
+          },
+          "avatar": {
+            ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^[0-9]{11,13}$/))"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "ph": {
+          ".validate": "newData.isString() && newData.val().length === 64"
+        },
+        "ac": {
+          ".validate": "newData.isString() && newData.val().length === 64"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "sessions": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['u','ph','r','t']) && newData.child('ph').val() === root.child('users').child(newData.child('u').val()).child('ph').val() && newData.child('r').val() === root.child('users').child(newData.child('u').val()).child('pub').child('role').val()",
+        "u": {
+          ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{3,16}$/)"
+        },
+        "ph": {
+          ".validate": "newData.isString() && newData.val().length === 64"
+        },
+        "r": {
+          ".validate": "newData.val() === 'student' || newData.val() === 'admin'"
+        },
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "activeRoom": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('sessions').child(auth.uid).child('r').val() === 'admin'",
+      ".validate": "newData.hasChildren(['ch','lab','mode','n','q','h'])",
+      "ch": {
+        ".validate": "newData.isString() && newData.val().length === 64"
+      },
+      "lab": {
+        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4"
+      },
+      "mode": {
+        ".validate": "newData.val() === 'lari' || newData.val() === 'jembatan' || newData.val() === 'pulau' || newData.val() === 'menara' || newData.val() === 'zona' || newData.val() === 'tenang'"
+      },
+      "n": {
+        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 30"
+      },
+      "q": {
+        ".validate": "newData.isString() && newData.val().length <= 9000"
+      },
+      "hint": {
+        ".validate": "newData.isString() && newData.val().length <= 8"
+      },
+      "sent": {
+        ".validate": "newData.isNumber()"
+      },
+      "startAt": {
+        ".validate": "newData.isNumber()"
+      },
+      "t": {
+        ".validate": "newData.isNumber()"
+      },
+      "h": {
+        ".validate": "newData.isString() && newData.val().length <= 40"
+      },
+      "$other": {
+        ".validate": false
+      }
+    },
+    "rooms": {
+      "$room": {
+        ".validate": "$room.matches(/^[A-Z0-9-]{3,16}$/)",
+        "players": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['n','x','z','y','m','c','r','f','t']) && newData.child('n').val() === root.child('sessions').child(auth.uid).child('u').val()",
+            "n": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+            },
+            "k": {
+              ".validate": "newData.isNumber() && (newData.val() === 0 || (newData.val() === 1 && root.child('sessions').child(auth.uid).child('r').val() === 'admin'))"
+            },
+            "x": {
+              ".validate": "newData.isNumber() && newData.val() >= -400 && newData.val() <= 400"
+            },
+            "z": {
+              ".validate": "newData.isNumber() && newData.val() >= -400 && newData.val() <= 400"
+            },
+            "y": {
+              ".validate": "newData.isNumber() && newData.val() >= -7 && newData.val() <= 7"
+            },
+            "m": {
+              ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1)"
+            },
+            "c": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+            },
+            "r": {
+              ".validate": "newData.isString() && newData.val().length <= 12"
+            },
+            "f": {
+              ".validate": "newData.isBoolean()"
+            },
+            "l": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9]{11,13}$/)"
+            },
+            "e": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+            },
+            "s": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "races": {
+          ".read": "auth != null",
+          "$rk": {
+            ".write": "auth != null",
+            ".validate": "$rk.matches(/^[1-4]-(lari|jembatan|pulau|menara|zona)$/) && newData.hasChildren(['q','t','h'])",
+            "q": {
+              ".validate": "newData.isString() && newData.val().length <= 8000"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "h": {
+              ".validate": "newData.isString() && newData.val() === auth.uid"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
