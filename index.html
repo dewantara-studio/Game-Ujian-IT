@@ -2412,7 +2412,16 @@ addEventListener('keydown', (e) => { if (e.code === 'Escape') { admShut(); if (!
    Konsol Firebase: aktifkan Realtime Database + Authentication > Anonymous,
    lalu deploy database.rules.json.
    ===================================================================== */
-const FIREBASE_CONFIG = Object.assign({ apiKey: '', authDomain: '', databaseURL: '', projectId: '', appId: '' }, window.FIREBASE_CONFIG || {});
+const FIREBASE_CONFIG = Object.assign({
+  apiKey: "AIzaSyD26hZe3eij0gv_dzmaUyoxHwRmSuZvPLc",
+  authDomain: "game-ujian-it.firebaseapp.com",
+  /* WAJIB cocokkan dengan URL di Firebase Console > Realtime Database > tab Data.
+     Region US  : https://game-ujian-it-default-rtdb.firebaseio.com
+     Region SG  : https://game-ujian-it-default-rtdb.asia-southeast1.firebasedatabase.app */
+  databaseURL: "https://game-ujian-it-default-rtdb.firebaseio.com",
+  projectId: "game-ujian-it",
+  appId: "1:66632478117:web:ea0e64c05e87d336cd0c4c"
+}, window.FIREBASE_CONFIG || {});
 const FB_VER = '12.16.0';
 const MP = { cfg: !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL && FIREBASE_CONFIG.projectId), started: false, on: false, sim: false,
   name: '', room: '', col: 0, uid: '', rem: new Map(), races: {}, off: 0, tx: 0, lx: 1e9, lz: 1e9, lr: '', lf: false, lm: 0, ls: 0, cb: [], db: null, me: null, D: null, selfTag: null, ct: 0, e: 0, eq: 0 };
