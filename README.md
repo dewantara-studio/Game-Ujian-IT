@@ -1,6 +1,6 @@
 # Asesmen Vokasi IT - Game Ujian IT
 
-Kampus 3D di browser: tiga ruang ujian (Hardware, Aplikasi & Desain, Jaringan & Keamanan) dan Lomba Kelas di Taman. Multiplayer real-time lewat Firebase Realtime Database + Anonymous Auth.
+Sekolah 3D di browser: tiga ruang ujian (Hardware, Aplikasi & Desain, Jaringan & Keamanan) dan Lomba Kelas di Taman. Multiplayer real-time lewat Firebase Realtime Database + Anonymous Auth.
 
 ## Isi folder
 
@@ -53,3 +53,12 @@ Detail lain: buka DevTools, tab Console. Cari `Firebase tidak tersedia:`.
 - `apiKey` Firebase publik by design. Keamanan data ada di rules.
 - Hash kode guru ada di `database.rules.json` dan `index.html`. Kalau repo publik, hash itu terlihat. Ganti dengan SHA-256 dari `vokasi-it-guru|KODEBARU` bila perlu, di kedua file.
 - Akun yang dibuat saat offline tersimpan di perangkat saja dan tidak muncul di Firebase.
+
+## Fitur baru
+
+- **Guru ikut ke arena.** Setelah guru menekan 📢 Kirim, begitu ada siswa masuk arena, kamera guru otomatis pindah ke arena dan menyorot siswa itu. Tombol 🏟️ Masuk Arena & Awasi Siswa di Panel Pengawas melakukan hal yang sama kapan saja. Guru tetap tidak terlihat siswa.
+- **Papan Nilai di taman.** Papan 3D di dekat titik awal. Tombol 🏆 Papan Nilai (menu Pilih Lab) berjalan ke sana. Papan menampilkan 8 nilai terbaik. Guru reset lewat Panel Pengawas, 🧹 Reset Papan Nilai. Online: tersimpan di node `scores`. Offline: tersimpan di perangkat.
+- **Lomba Ketik (mode 7).** Siswa mengetik kalimat. Huruf biru = benar, merah = salah. Karakter maju ke finish sesuai progres. Nilai = akurasi ketikan (0-100). Guru bisa menempel teks sendiri (1 kalimat per baris) saat membuat room.
+- Kata "Kampus" diganti "Sekolah".
+
+**Wajib:** tempel ulang `database.rules.json` ke tab Rules Realtime Database lalu Publish. Tanpa ini papan nilai online dan room Lomba Ketik ditolak (`PERMISSION_DENIED`).

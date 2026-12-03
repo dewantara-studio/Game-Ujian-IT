@@ -65,7 +65,7 @@
         ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4"
       },
       "mode": {
-        ".validate": "newData.val() === 'lari' || newData.val() === 'jembatan' || newData.val() === 'pulau' || newData.val() === 'menara' || newData.val() === 'zona' || newData.val() === 'tenang'"
+        ".validate": "newData.val() === 'lari' || newData.val() === 'jembatan' || newData.val() === 'pulau' || newData.val() === 'menara' || newData.val() === 'zona' || newData.val() === 'tenang' || newData.val() === 'ketik'"
       },
       "n": {
         ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 30"
@@ -90,6 +90,32 @@
       },
       "$other": {
         ".validate": false
+      }
+    },
+    "scores": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('sessions').child(auth.uid).child('r').val() === 'admin'",
+      "$u": {
+        ".write": "auth != null && newData.exists() && root.child('sessions').child(auth.uid).child('u').val() === $u",
+        ".validate": "$u.matches(/^[a-z0-9]{3,16}$/) && newData.hasChildren(['n','s','t'])",
+        "n": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+        },
+        "s": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+        },
+        "m": {
+          ".validate": "newData.isString() && newData.val().length <= 12"
+        },
+        "l": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "rooms": {
@@ -148,7 +174,7 @@
           ".read": "auth != null",
           "$rk": {
             ".write": "auth != null",
-            ".validate": "$rk.matches(/^[1-4]-(lari|jembatan|pulau|menara|zona)$/) && newData.hasChildren(['q','t','h'])",
+            ".validate": "$rk.matches(/^[1-4]-(lari|jembatan|pulau|menara|zona|ketik)$/) && newData.hasChildren(['q','t','h'])",
             "q": {
               ".validate": "newData.isString() && newData.val().length <= 8000"
             },

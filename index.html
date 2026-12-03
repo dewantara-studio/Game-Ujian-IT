@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Asesmen Vokasi IT – Kampus 3D SLB</title>
+<title>Asesmen Vokasi IT – Sekolah 3D SLB</title>
 <style>
   :root{--ink:#0b1b33;--panel:rgba(255,255,255,.95);--line:#0b1b33;--hi:#facc15}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -234,6 +234,21 @@
   body.calm #qOpts button{min-height:64px;font-size:clamp(17px,3vw,22px)}
   body.calm #qMsg{position:static;transform:none;margin-top:10px;background:none;white-space:normal;font-size:clamp(15px,2.6vw,19px);padding:0;pointer-events:auto}
   body.calm #qHide{display:none}
+  #labs .l5{border-left-color:#ca8a04}
+  #kBox{display:none}
+  body.ketik #kBox{display:block}
+  body.ketik #qOpts,body.ketik #qText{display:none}
+  body.ketik #qbox{width:min(820px,96vw)}
+  body.ketik #joy,body.ketik #dpad{display:none!important}
+  #kText{font:700 clamp(17px,3.4vw,26px)/1.5 "Courier New",ui-monospace,monospace;color:#e2e8f0;background:rgba(0,0,0,.28);border-radius:10px;padding:8px 10px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+  #kText span.ok{color:#4aa3ff}
+  #kText span.bad{color:#ff5a5a;background:rgba(255,60,60,.3);border-radius:3px}
+  #kText span.cur{background:#facc15;color:#0b1b33;border-radius:3px}
+  #kIn{width:100%;box-sizing:border-box;font:700 clamp(16px,3vw,22px) "Courier New",ui-monospace,monospace;padding:9px 12px;border-radius:10px;border:3px solid #facc15;background:#fff;color:#0b1b33}
+  #kIn:focus{outline:3px solid #60a5fa}
+  #kStat{margin:6px 0 0;font-size:13px;font-weight:700;color:#fde68a}
+  #kBox.shake{animation:ksh .15s}
+  @keyframes ksh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
   @media (max-width:430px){.ib{width:38px;height:38px;font-size:18px}.hud .tools{gap:4px}}
 
   /* ---------- masuk / daftar ---------- */
@@ -314,6 +329,7 @@
     <button class="l2" data-lab="1">Lab 2 <small>Aplikasi Perkantoran &amp; Desain</small></button>
     <button class="l3" data-lab="2">Lab 3 <small>Jaringan &amp; Keamanan Digital</small></button>
     <button class="l4" data-lab="3">Taman <small>Gerbang Tantangan Lomba Kelas</small></button>
+    <button class="l5" id="sbGo">🏆 Papan Nilai <small>Lihat daftar nilai di taman</small></button>
   </nav>
   <div id="emoMenu" role="menu" aria-label="Pilih emoticon" hidden>
     <button role="menuitem" data-e="1"><span>👋</span><small>Sapa</small></button>
@@ -358,7 +374,7 @@
     <div class="actbar">
       <button class="t" id="custBack">← Ubah Nama</button>
       <button class="t" id="custRnd">🎲 Acak</button>
-      <button class="big" id="custOk">✅ Masuk Kampus</button>
+      <button class="big" id="custOk">✅ Masuk Sekolah</button>
     </div>
   </div>
 </section>
@@ -373,6 +389,7 @@
     <button class="mbtn" data-mode="menara">🪜 4. Menara Puncak IT<small>Naik tangga ke langit tiap benar</small></button>
     <button class="mbtn" data-mode="zona">📦 5. Zona Sortir Paket<small>Lari ke zona jawaban sebelum waktu habis</small></button>
     <button class="mbtn" data-mode="tenang">🧘 6. Ujian Tenang<small>Fokus mandiri tanpa balapan</small></button>
+    <button class="mbtn" data-mode="ketik" style="grid-column:1/-1">⌨️ 7. Lomba Ketik<small>Ketik teks dengan benar, karakter maju ke finish</small></button>
   </div>
   <button class="t" id="mCancel">← Batal</button>
 </section>
@@ -385,7 +402,7 @@
     <span id="qNo"></span><span id="qRank"></span><span class="sp"></span>
     <button class="qb" id="qSay" aria-label="Bacakan soal" title="Baca soal">🔊</button>
     <button class="qb" id="qHide" aria-label="Lipat atau tampilkan soal" aria-pressed="false" title="Lipat soal">👁️</button>
-    <button class="qb" id="qBack" aria-label="Keluar ke kampus">🏠 Kampus</button>
+    <button class="qb" id="qBack" aria-label="Keluar ke sekolah">🏠 Sekolah</button>
   </div>
   <div id="qTime" hidden><i></i></div>
   <div id="qBody">
@@ -395,6 +412,11 @@
       <button data-i="1"><b>B</b><span></span></button>
       <button data-i="2"><b>C</b><span></span></button>
     </div>
+    <div id="kBox">
+      <div id="kText" aria-label="Teks yang harus diketik"></div>
+      <input id="kIn" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Ketik teks di atas" placeholder="Ketik di sini…">
+      <p id="kStat" role="status"></p>
+    </div>
   </div>
   <p id="qMsg" role="status" aria-live="polite"></p>
 </section>
@@ -403,7 +425,7 @@
   <h2 id="resT"></h2>
   <p id="resS"></p>
   <button class="mbtn" id="resAgain">🔁 Ulangi Ujian</button>
-  <button class="mbtn" id="resBack">🏠 Kembali ke Kampus</button>
+  <button class="mbtn" id="resBack">🏠 Kembali ke Sekolah</button>
 </section>
 
 <section id="adm" class="dlg" role="dialog" aria-labelledby="admT" hidden>
@@ -494,11 +516,13 @@
   <div id="supCctvBar" hidden>
     <button class="t" id="supUp" aria-label="Terbang naik">⬆️ Naik</button><button class="t" id="supDown" aria-label="Terbang turun">⬇️ Turun</button><button class="t" id="supFree">🆓 Lepas sorotan</button>
   </div>
+  <button class="big" id="supWatch" style="width:100%;margin:6px 0;min-height:48px;border-radius:14px;border:4px solid var(--line);background:#1d4ed8;color:#fff;font-weight:900">🏟️ Masuk Arena &amp; Awasi Siswa</button>
   <p id="supFocus" class="supNote"></p>
   <section class="supBox">
     <h3>➕ Buat Room Ujian</h3>
     <label>Lab / Map <select id="supLab"><option value="1">Lab 1 Hardware</option><option value="2">Lab 2 Aplikasi &amp; Desain</option><option value="3">Lab 3 Jaringan</option><option value="4">Taman (soal campuran)</option></select></label>
-    <label>Mode Arena <select id="supMode"><option value="lari">🏃 Lari Kilat</option><option value="jembatan">🌉 Jembatan Jatuh Bangun</option><option value="pulau">🏝️ Lompat Pulau</option><option value="menara">🪜 Menara Puncak IT</option><option value="zona">📦 Zona Sortir Paket</option><option value="tenang">🧘 Ujian Tenang</option></select></label>
+    <label>Mode Arena <select id="supMode"><option value="lari">🏃 Lari Kilat</option><option value="jembatan">🌉 Jembatan Jatuh Bangun</option><option value="pulau">🏝️ Lompat Pulau</option><option value="menara">🪜 Menara Puncak IT</option><option value="zona">📦 Zona Sortir Paket</option><option value="tenang">🧘 Ujian Tenang</option><option value="ketik">⌨️ Lomba Ketik</option></select></label>
+    <label>Teks Lomba Ketik (opsional, 1 kalimat per baris) <textarea id="supText" rows="3" maxlength="2000" placeholder="Kosong = kalimat acak bawaan. Hanya dipakai bila mode Lomba Ketik." style="font:inherit;padding:8px;border:3px solid var(--line);border-radius:12px;width:100%;box-sizing:border-box"></textarea></label>
     <label>Jumlah Soal <select id="supN"><option value="5">5 soal</option><option value="10" selected>10 soal</option><option value="15">15 soal</option><option value="20">20 soal</option><option value="25">25 soal</option><option value="30">30 soal</option></select></label>
     <label class="chk"><input type="checkbox" id="supPractice"> Mode latihan (siswa boleh isi kode otomatis)</label>
     <button class="big" id="supMake">➕ Buat Room Ujian</button>
@@ -509,6 +533,11 @@
     </div>
     <p id="supRoomInfo" class="supNote"></p>
     <p id="supMsg" class="supNote" role="status"></p>
+  </section>
+  <section class="supBox">
+    <h3>🏆 Papan Nilai Taman</h3>
+    <button class="t" id="supBoardReset">🧹 Reset Papan Nilai</button>
+    <p id="sbMsg" class="supNote" role="status"></p>
   </section>
   <section class="supBox">
     <h3>👥 Siswa Online <span id="supCount"></span></h3>
@@ -522,7 +551,7 @@
 <div class="cover" id="start">
   <div class="card">
     <h1>Asesmen Vokasi IT</h1>
-    <p>Jelajahi kampus 3D, datangi tiga ruang ujian (Hardware, Aplikasi &amp; Desain, Jaringan &amp; Keamanan), atau ikut Lomba Kelas di Taman.</p>
+    <p>Jelajahi sekolah 3D, datangi tiga ruang ujian (Hardware, Aplikasi &amp; Desain, Jaringan &amp; Keamanan), ikut Lomba Kelas di Taman, atau lihat Papan Nilai.</p>
     <div class="tabs2" role="tablist" aria-label="Masuk atau daftar"><button id="tabLogin" role="tab" aria-selected="true">Masuk</button><button id="tabReg" role="tab" aria-selected="false">Daftar Akun Baru</button></div><div class="who"><label>Username<input id="auUser" type="text" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="contoh: sonya"></label><label>PIN Sandi 4 Angka<input id="auPin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="• • • •"></label><fieldset id="auRole" hidden><legend>Daftar sebagai</legend><label><input type="radio" name="auR" value="student" checked> 🎓 Peserta Didik (Siswa)</label><label><input type="radio" name="auR" value="admin"> 🛡️ Admin / Guru Pengawas</label></fieldset><label id="auCodeBox" hidden>Kode Rahasia Guru<input id="auCode" type="password" maxlength="24" autocomplete="off" placeholder="Kode dari sekolah"></label><p id="whoErr" role="alert"></p><p id="whoMode" class="keys"></p></div>
     <button class="go" id="btnStart">▶ Masuk</button>
     <p class="keys" style="margin-top:14px">Jalan: tombol panah besar / WASD · Sentuh gedung: jalan otomatis · 1 2 3 4: pilih Lab / Taman · N: suara · C: kontras</p>
@@ -569,7 +598,7 @@ const LABS = [
     say: 'Lab tiga. Ujian Jaringan dan Keamanan Digital. Kamu menyiapkan jaringan dan menjaga akun tetap aman.' },
 ];
 
-const INTRO = 'Selamat datang di kampus ujian vokasi I T. Gunakan tombol panah besar untuk berjalan, atau sentuh sebuah gedung untuk berjalan otomatis. ' +
+const INTRO = 'Selamat datang di sekolah ujian vokasi I T. Gunakan tombol panah besar untuk berjalan, atau sentuh sebuah gedung untuk berjalan otomatis. ' +
   'Ada tiga ruang ujian. Lab satu hardware. Lab dua aplikasi dan desain. Lab tiga jaringan dan keamanan. Di ujung kanan ada taman gerbang tantangan lomba kelas.';
 
 /* =====================================================================
@@ -1197,6 +1226,62 @@ function drawTamanSign(hc) {
 }
 
 /* =====================================================================
+   PAPAN NILAI DI TAMAN (3D) - nilai terbaik tiap siswa, bisa direset guru
+   ===================================================================== */
+const SB = { map: {}, tex: null, hc: false, key: 'asesmen3d.board.v1', x: 12, z: 14 };
+const SB_MODE = { lari: 'Lari Kilat', jembatan: 'Jembatan', pulau: 'Lompat Pulau', menara: 'Menara IT', zona: 'Sortir Paket', tenang: 'Tenang', ketik: 'Ketik' };
+function sbRows() {
+  return Object.values(SB.map || {}).filter((r) => r && typeof r.n === 'string' && Number.isFinite(Number(r.s)))
+    .sort((a, b) => b.s - a.s || (a.t || 0) - (b.t || 0)).slice(0, 8);
+}
+function sbDraw() {
+  if (!SB.tex) return;
+  const c = SB.tex.image.getContext('2d'), w = 1024, h = 640, hcm = SB.hc;
+  c.fillStyle = hcm ? '#000' : '#14532d'; c.fillRect(0, 0, w, h);
+  c.strokeStyle = hcm ? '#ffe500' : '#facc15'; c.lineWidth = 12; rrect(c, 10, 10, w - 20, h - 20, 22); c.stroke();
+  c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillStyle = hcm ? '#ffe500' : '#fde047';
+  c.font = '900 60px "Segoe UI",Arial,sans-serif'; c.fillText('🏆 PAPAN NILAI', w / 2, 62);
+  c.fillStyle = hcm ? '#fff' : 'rgba(255,255,255,.85)'; c.fillRect(60, 108, w - 120, 4);
+  const rows = sbRows();
+  if (!rows.length) { c.fillStyle = hcm ? '#fff' : '#d1fae5'; c.font = '800 40px "Segoe UI",Arial,sans-serif'; c.fillText('Belum ada nilai.', w / 2, 300); c.fillText('Ayo ikut ujian atau lomba!', w / 2, 360); }
+  rows.forEach((r, i) => {
+    const y = 160 + i * 58;
+    if (i % 2 === 0) { c.fillStyle = hcm ? 'rgba(255,229,0,.15)' : 'rgba(255,255,255,.1)'; c.fillRect(44, y - 26, w - 88, 52); }
+    c.fillStyle = hcm ? '#fff' : '#ecfdf5'; c.textAlign = 'left';
+    c.font = '900 36px "Segoe UI",Arial,sans-serif'; c.fillText(['🥇', '🥈', '🥉'][i] || (i + 1) + '.', 64, y);
+    c.font = '800 34px "Segoe UI",Arial,sans-serif'; c.fillText(String(r.n).slice(0, 16), 140, y);
+    c.font = '600 26px "Segoe UI",Arial,sans-serif'; c.fillStyle = hcm ? '#ffe500' : '#bbf7d0'; c.fillText(SB_MODE[r.m] || '', 560, y);
+    c.textAlign = 'right'; c.fillStyle = hcm ? '#ffe500' : '#fde047'; c.font = '900 42px "Segoe UI",Arial,sans-serif'; c.fillText(String(Math.round(r.s)), w - 70, y);
+  });
+  SB.tex.needsUpdate = true;
+}
+{
+  SB.tex = canvasTex(1024, 640, () => {});
+  const g = new THREE.Group(); g.position.set(SB.x, 0, SB.z); scene.add(g);
+  const wood = std(0x8b5a2b, 0.9);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(7, 4.375), std(0xffffff, 0.7, 0, { map: SB.tex, emissive: 0xffffff, emissiveMap: SB.tex, emissiveIntensity: 0.3 }));
+  face.position.set(0, 3.5, 0.16); g.add(face);
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(7.4, 4.775, 0.3), wood); fr.position.set(0, 3.5, 0); fr.castShadow = true; g.add(fr);
+  for (const sx of [-3, 3]) { const pl = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.6, 0.28), wood); pl.position.set(sx, 1.4, -0.05); pl.castShadow = true; g.add(pl); }
+  sbDraw();
+}
+function sbSet(v) { SB.map = v && typeof v === 'object' ? v : {}; sbDraw(); }
+function sbLoadLocal() { try { const o = JSON.parse(localStorage.getItem(SB.key) || '{}'); if (o && typeof o === 'object') sbSet(o); } catch (e) { /* abaikan */ } }
+function sbSaveLocal() { try { localStorage.setItem(SB.key, JSON.stringify(SB.map)); } catch (e) { /* abaikan */ } }
+function sbPost(score) {   // simpan nilai terbaik siswa; online -> Firebase, offline -> perangkat
+  const u = ACC.u; if (!u || !Number.isFinite(score)) return;
+  const cur = SB.map[u]; if (cur && Number(cur.s) >= score) return;
+  const rec = { n: MP.name, s: Math.max(0, Math.min(100, score | 0)), m: EX.mode, l: EX.lab };
+  if (MP.on && FB.ok) FB.D.set(FB.D.ref(FB.db, 'scores/' + u), Object.assign({}, rec, { t: FB.D.serverTimestamp() })).catch((e) => console.warn(e));
+  else { SB.map[u] = Object.assign({ t: Date.now() }, rec); sbSaveLocal(); sbDraw(); }
+}
+async function sbReset() {
+  SB.map = {}; try { localStorage.removeItem(SB.key); } catch (e) { /* abaikan */ }
+  if (MP.on && FB.ok) await FB.D.remove(FB.D.ref(FB.db, 'scores'));
+  sbDraw();
+}
+
+/* =====================================================================
    KARAKTER SISWA
    ===================================================================== */
 /* =====================================================================
@@ -1508,7 +1593,7 @@ function custOpen(inGame) {
   custInit(); CUST.in = inGame; CUST.look = Object.assign({}, LOOK); CUST.tab = 0; custRebuild();
   CUST.on = true; document.body.classList.add('incust'); $('cust').hidden = false; $('start').hidden = true;
   custRender(); $('custBack').textContent = inGame ? '← Batal' : '← Ganti Akun'; custLayout();
-  speak('Buat karaktermu. Geser untuk memutar, pilih tampilan, lalu tekan Masuk Kampus.');
+  speak('Buat karaktermu. Geser untuk memutar, pilih tampilan, lalu tekan Masuk Sekolah.');
 }
 function custClose() {
   CUST.on = false; document.body.classList.remove('incust'); $('cust').hidden = true;
@@ -1586,7 +1671,7 @@ function toggleVoice() {
    ===================================================================== */
 let hc = false;
 function applyTheme(on) {
-  hc = on;
+  hc = on; SB.hc = on; sbDraw();
   document.body.classList.toggle('hc', on);
   const b = $('btnContrast');
   b.setAttribute('aria-pressed', String(on));
@@ -1624,7 +1709,7 @@ let auto = null;
 
 const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
 addEventListener('keydown', (e) => {
-  if (!started || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) return;
+  if (!started || e.ctrlKey || e.metaKey || e.altKey || (EX.on && EX.mode === 'ketik') || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) return;
   const d = KEYMAP[e.code];
   if (d) { kb[d] = true; e.preventDefault(); return; }
   if (e.target && e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return;
@@ -1647,7 +1732,7 @@ document.querySelectorAll('#dpad button').forEach((btn) => {
   btn.addEventListener('pointercancel', up);
   btn.addEventListener('contextmenu', (e) => e.preventDefault());
 });
-document.querySelectorAll('#labs button').forEach((b) => b.addEventListener('click', () => goLab(Number(b.dataset.lab))));
+document.querySelectorAll('#labs button[data-lab]').forEach((b) => b.addEventListener('click', () => goLab(Number(b.dataset.lab))));
 
 function clampX(x) { return Math.max(BOUNDS.minX, Math.min(BOUNDS.maxX, x)); }
 function clampZ(z) { return Math.max(BOUNDS.minZ, Math.min(BOUNDS.maxZ, z)); }
@@ -1872,6 +1957,25 @@ function pickQuestions(labId, want) {
   return chosen.map((x) => { const ix = [0, 1, 2]; if (mix) shuf(ix); return { q: x.q, o: ix.map((i) => x.o[i]), a: ix.indexOf(x.a) }; });
 }
 
+/* ---------- Lomba Ketik: kalimat acak bawaan atau teks buatan guru ---------- */
+const KBANK = ['Komputer terdiri dari perangkat keras dan perangkat lunak.', 'CPU adalah otak komputer yang memproses semua perintah.',
+  'Simpan pekerjaanmu secara berkala agar tidak hilang.', 'Gunakan kata sandi yang kuat dan jangan dibagikan kepada siapa pun.',
+  'Router menghubungkan jaringan rumah ke internet.', 'Keyboard dipakai untuk mengetik huruf, angka, dan simbol.',
+  'Mouse digunakan untuk menggerakkan penunjuk di layar.', 'Printer mencetak dokumen dari komputer ke atas kertas.',
+  'Microsoft Word dipakai untuk membuat surat dan laporan.', 'Microsoft Excel membantu menghitung data dalam bentuk tabel.',
+  'Periksa tautan sebelum membukanya agar aman dari penipuan.', 'RAM menyimpan data sementara selama komputer menyala.',
+  'Pasang antivirus dan perbarui sistem secara rutin.', 'Wi-Fi membuat perangkat terhubung tanpa kabel.',
+  'Rapikan kabel agar ruang kerja aman dan nyaman.', 'Desain poster yang menarik memakai warna dan huruf yang jelas.',
+  'Cadangkan data penting ke flashdisk atau penyimpanan awan.', 'Matikan komputer dengan benar lewat menu Shut down.',
+  'Pelajari cara kerja jaringan agar bisa memperbaiki masalah koneksi.', 'Hardisk dan SSD adalah tempat menyimpan data jangka panjang.'];
+function pickTyping(n, custom) {
+  let lines = String(custom || '').split(/\r?\n/).map((l) => l.replace(/[^\x20-\x7E\u00A0-\u024F]/g, '').replace(/\s+/g, ' ').trim().slice(0, 160)).filter(Boolean);
+  lines = lines.length ? lines.slice(0, 30) : shuf(KBANK.slice()).slice(0, Math.max(1, Math.min(30, Number(n) || 3)));
+  return lines.map((q) => ({ q, o: ['-', '-', '-'], a: 0 }));
+}
+const ktNew = (qs) => ({ done: 0, cp: 0, best: 0, keys: 0, ok: 0, prev: '', t0: 0, t1: 0, end: false, tc: Math.max(1, qs.reduce((a, q) => a + q.q.length, 0)) });
+const ketikLane = () => ((mpHash(MP.name || 'x') % 7) - 3) * 2.6;
+
 /* =====================================================================
    ARENA UJIAN 3D: 6 MODE (Lari Kilat, Jembatan, Lompat Pulau, Menara IT,
    Sortir Paket, Ujian Tenang) + banner soal ramping
@@ -1882,10 +1986,11 @@ const LCOL = [0xdc2626, 0x2563eb, 0x16a34a], LTXT = ['A', 'B', 'C'];
 const NAMES = ['Adi', 'Bima', 'Citra', 'Dewi', 'Eko', 'Fitri', 'Gilang', 'Hana', 'Indra', 'Joko', 'Kirana', 'Lutfi', 'Maya', 'Nando', 'Putri'];
 const BOUNDS0 = Object.assign({}, BOUNDS);
 const EX = { on: false, freeze: false, mode: '', lab: 0, qs: [], qi: 0, ok1: 0, wrong: 0, tried: false, fin: false, bots: [], anim: [], planks: {},
-  hop: 0, slip: 0, lock: null, rt: 0, cd: 0, tk: 0, over: false, rk: '', again: false, jump: null, fx: [], zs: '', zt: 0, zw: 0, zb: [], zm: [], spec: false, room: false, hold: false, cs: 0 };
+  hop: 0, slip: 0, lock: null, rt: 0, cd: 0, tk: 0, over: false, rk: '', again: false, jump: null, fx: [], zs: '', zt: 0, zw: 0, zb: [], zm: [], spec: false, room: false, hold: false, cs: 0, kt: null, kf: false };
 let arena = null, tag = null, pendingLab = 0;
 const zg = (k) => -k * SP - 8;                       // garis gerbang soal ke-k
-const zfin = () => zg(EX.qs.length - 1) - 18;        // garis finis
+const KLEN = 120;                                    // panjang lintasan Lomba Ketik
+const zfin = () => (EX.mode === 'ketik' ? -KLEN : zg(EX.qs.length - 1) - 18);        // garis finis
 const later = (fn, ms) => { const tk = EX.tk; setTimeout(() => { if (EX.on && EX.tk === tk) fn(); }, ms); };
 const fade = (fn) => { const f = $('fade'); f.classList.add('on'); setTimeout(() => { fn(); f.classList.remove('on'); }, 450); };
 function gy(z) {                                     // tinggi pijakan (hanya Menara IT)
@@ -1964,6 +2069,7 @@ function buildArena() {
   const grassPlane = () => { const gr = new THREE.Mesh(new THREE.PlaneGeometry(170, L + 60), grassMat); gr.rotation.x = -Math.PI / 2; gr.position.set(0, -0.01, zc); gr.receiveShadow = true; arena.add(gr); };
   const water = (col, op) => { const wt = new THREE.Mesh(new THREE.PlaneGeometry(300, L + 120), std(col, 0.2, 0.1, { transparent: true, opacity: op })); wt.rotation.x = -Math.PI / 2; wt.position.set(0, -1.1, zc); arena.add(wt); };
   if (mode === 'zona') { buildZona(); spawnBots(); return; }
+  if (mode === 'ketik') { buildKetik(); spawnBots(); return; }
   if (mode === 'lari') {
     grassPlane();
     const tt = canvasTex(300, 256, (c, w, h) => {
@@ -2054,6 +2160,30 @@ function buildZona() {   // bengkel 3D dengan 3 zona warna
     for (const sx of [-2.7, 2.7]) mk(new THREE.CylinderGeometry(0.12, 0.12, 6, 8), dark, ZX[i] + sx, 3, ZZ - 6);
   }
 }
+function buildKetik() {   // lintasan lomba ketik: jalur lurus ke garis finis
+  const zf = zfin(), zTop = 14, zBot = zf - 20, L = zTop - zBot, zc = (zTop + zBot) / 2;
+  const mk = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; arena.add(m); return m; };
+  const poleM = std(0x334155, 0.5, 0.5);
+  const gr = new THREE.Mesh(new THREE.PlaneGeometry(170, L + 60), grassMat); gr.rotation.x = -Math.PI / 2; gr.position.set(0, -0.01, zc); gr.receiveShadow = true; arena.add(gr);
+  const tt = canvasTex(256, 256, (c, w, h) => {
+    c.fillStyle = '#e0f2fe'; c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(0,0,0,.05)'; for (let i = 0; i < 900; i++) c.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+    c.fillStyle = '#fff'; for (let i = 0; i <= 7; i++) c.fillRect(i * 36 - 2, 0, 4, h);
+    c.fillStyle = 'rgba(30,64,175,.25)'; c.fillRect(0, 0, w, 10);
+  }, [1, L / 10]);
+  const tr = new THREE.Mesh(new THREE.PlaneGeometry(20, L), std(0xffffff, 0.9, 0, { map: tt })); tr.rotation.x = -Math.PI / 2; tr.position.set(0, 0.03, zc); tr.receiveShadow = true; arena.add(tr);
+  for (const sx of [-10.3, 10.3]) mk(new THREE.BoxGeometry(0.5, 0.9, L), std(0xfacc15, 0.6), sx, 0.45, zc);
+  for (let d = 20; d < -zf; d += 20) {   // papan jarak tiap 20 m
+    const tx = canvasTex(256, 128, (c, w, h) => { c.fillStyle = '#1d4ed8'; c.fillRect(0, 0, w, h); c.strokeStyle = '#fff'; c.lineWidth = 8; c.strokeRect(6, 6, w - 12, h - 12); c.fillStyle = '#fff'; c.font = '900 64px "Segoe UI",Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(d + ' m', w / 2, h / 2 + 4); });
+    for (const sx of [-11.2, 11.2]) { mk(new THREE.BoxGeometry(2.6, 1.3, 0.2), std(0xffffff, 0.6, 0, { map: tx }), sx, 3.2, -d); mk(new THREE.CylinderGeometry(0.1, 0.1, 3.2, 8), poleM, sx, 1.6, -d); }
+  }
+  const fb = canvasTex(1024, 160, (c) => {
+    for (let i = 0; i < 32; i++) for (let j = 0; j < 5; j++) { c.fillStyle = (i + j) % 2 ? '#111' : '#fff'; c.fillRect(i * 32, j * 32, 32, 32); }
+    c.fillStyle = 'rgba(250,204,21,.95)'; c.fillRect(300, 30, 424, 100); c.fillStyle = '#111'; c.font = '900 84px "Segoe UI",Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('FINISH', 512, 82);
+  });
+  mk(new THREE.BoxGeometry(20, 2.5, 0.3), std(0xffffff, 0.6, 0, { map: fb }), 0, 5, zf);
+  for (const x of [-10, 10]) mk(new THREE.CylinderGeometry(0.2, 0.2, 6, 10), poleM, x, 3, zf);
+}
 function plank(k, lane, ok) {
   const key = k + ':' + lane; if (EX.planks[key] || !arena) return; EX.planks[key] = 1;
   const cs = [0xef4444, 0xf97316, 0xfacc15, 0x22c55e, 0x06b6d4, 0x3b82f6, 0x8b5cf6, 0xec4899], geo = new THREE.BoxGeometry(1, 1, 1), men = EX.mode === 'menara';
@@ -2081,7 +2211,7 @@ function splash(lx, lz) {
 window.addEventListener('asesmen:masuk-lab', (e) => {
   pendingLab = e.detail.lab; closePanel(true);
   $('modeTitle').textContent = 'Pilih mode: ' + e.detail.judul; $('modeBox').hidden = false;
-  speak('Pilih mode ujian. Ada enam pilihan, semua dimainkan bersama teman sekelas.'); $('mLari').focus();
+  speak('Pilih mode ujian. Ada tujuh pilihan, semua dimainkan bersama teman sekelas.'); $('mLari').focus();
 });
 $('modeBox').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
@@ -2091,12 +2221,12 @@ const placeQ = () => { $('qbox').style.top = (document.querySelector('.hud .row'
 addEventListener('resize', () => { if (EX.on) placeQ(); });
 function beginExam(lab, mode, opt) {   // opt = { qs, rk, startAt } untuk ujian room dari guru
   lab = Number(lab); if (!(lab >= 1 && lab <= 4)) return;   // wajib ID gedung yang valid
-  const joined = opt ? opt.qs : mpRaceQs(lab, mode), qs = joined || pickQuestions(lab);
+  const joined = opt ? opt.qs : mpRaceQs(lab, mode), qs = joined || (mode === 'ketik' ? pickTyping(3) : pickQuestions(lab));
   if (!qs.length) { speak('Belum ada soal. Guru bisa menambah soal di Pengaturan Ujian.'); return; }
   Object.assign(EX, { on: true, mode, lab, qs, qi: 0, ok1: 0, wrong: 0, tried: false, fin: false, over: false, anim: [], planks: {}, hop: 0, slip: 0,
-    lock: null, rt: 0, tk: EX.tk + 1, jump: null, fx: [], zs: '', spec: false, room: !!opt, cs: 0,
+    lock: null, rt: 0, tk: EX.tk + 1, jump: null, fx: [], zs: '', spec: false, room: !!opt, cs: 0, kt: mode === 'ketik' ? ktNew(qs) : null, kf: false,
     cd: mode === 'tenang' ? 0 : (opt && opt.startAt ? Math.max(2.5, (opt.startAt - mpNow()) / 1000) : 2.5),
-    hold: !!opt && mode !== 'tenang', freeze: mode === 'tenang' || (!!opt && mode !== 'tenang') });
+    hold: !!opt && mode !== 'tenang', freeze: mode === 'tenang' || mode === 'ketik' || (!!opt && mode !== 'tenang') });
   auto = null; marker.visible = false;
   EX.rk = mode === 'tenang' ? '' : (opt ? opt.rk : lab + '-' + mode); if (EX.rk && !joined) mpRaceSet(lab, mode, qs);
   fade(() => {
@@ -2105,7 +2235,7 @@ function beginExam(lab, mode, opt) {   // opt = { qs, rk, startAt } untuk ujian 
       buildArena();
       if (mode === 'zona') Object.assign(BOUNDS, { minX: AX - 12, maxX: AX + 12, minZ: ZZ - 6, maxZ: 12 });
       else Object.assign(BOUNDS, { minX: AX - 9.8, maxX: AX + 9.8, minZ: zfin() - 9, maxZ: 12 });
-      player.position.set(AX, 0, 5.2); state.yaw = Math.PI; state.dirX = 0; state.dirZ = -1; state.speed = 0; player.rotation.y = Math.PI;
+      player.position.set(AX + (mode === 'ketik' ? ketikLane() : 0), 0, 5.2); state.yaw = Math.PI; state.dirX = 0; state.dirZ = -1; state.speed = 0; player.rotation.y = Math.PI;
       CAMR.yaw = 0; CAMR.pitch = CAMR.p0; snapCam();
     }
     $('calmBg').hidden = mode !== 'tenang'; $('res').hidden = true; $('qbox').hidden = false; $('qbox').classList.remove('min'); $('qHide').setAttribute('aria-pressed', 'false');
@@ -2113,16 +2243,19 @@ function beginExam(lab, mode, opt) {   // opt = { qs, rk, startAt } untuk ujian 
     showQ();
   });
 }
-function readQ() { const q = EX.qs[EX.qi]; if (q) speak('Soal ' + (EX.qi + 1) + '. ' + q.q + ' Pilihan A. ' + q.o[0] + '. Pilihan B. ' + q.o[1] + '. Pilihan C. ' + q.o[2] + '.'); }
+function readQ() { const q = EX.qs[EX.qi]; if (q && EX.mode === 'ketik') speak('Ketik kalimat ini: ' + q.q); else if (q) speak('Soal ' + (EX.qi + 1) + '. ' + q.q + ' Pilihan A. ' + q.o[0] + '. Pilihan B. ' + q.o[1] + '. Pilihan C. ' + q.o[2] + '.'); }
 const HINT = { tenang: 'Pilih satu jawaban. Santai saja, tidak ada waktu.', lari: 'Lari ke gerbang jawabanmu, atau sentuh pilihan A B C.',
   jembatan: 'Pilih jawaban untuk membangun jembatan.', pulau: 'Lompati batu pijakan jawabanmu!', menara: 'Jawab benar untuk naik tangga ke puncak!',
-  zona: 'Lari ke zona jawabanmu sebelum waktu habis!' };
+  zona: 'Lari ke zona jawabanmu sebelum waktu habis!',
+  ketik: 'Ketik sesuai teks. Huruf biru = benar, merah = salah. Hapus lalu betulkan.' };
 function showQ() {
   const q = EX.qs[EX.qi]; if (!q) return;
   EX.tried = false;
   $('qLab').textContent = '🏫 ' + (LAB_NAME[EX.lab] || '');
-  $('qNo').textContent = 'Soal ' + (EX.qi + 1) + '/' + EX.qs.length;
+  $('qNo').textContent = (EX.mode === 'ketik' ? 'Kalimat ' : 'Soal ') + (EX.qi + 1) + '/' + EX.qs.length;
+  document.body.classList.toggle('ketik', EX.mode === 'ketik');
   if (EX.mode === 'tenang') $('qRank').textContent = '';
+  if (EX.mode === 'ketik') { $('qMsg').textContent = HINT.ketik; ketikLoad(); return; }
   $('qText').textContent = q.q;
   document.querySelectorAll('#qOpts button').forEach((b, i) => { b.querySelector('span').textContent = q.o[i]; b.disabled = false; b.classList.remove('good', 'bad'); });
   $('qMsg').textContent = HINT[EX.mode] || '';
@@ -2139,6 +2272,77 @@ $('qOpts').addEventListener('click', (e) => {
   else if (EX.mode === 'zona') { if (EX.zs === 'think') walkTo(AX + ZX[i], ZZ + 1.2); }
   else if (EX.qi < EX.qs.length && !EX.jump) walkTo(AX + LX[i], zg(EX.qi) - 1.2);
 });
+/* ---------- Lomba Ketik: huruf biru = benar, merah = salah; karakter maju sesuai progres ---------- */
+function ketikLoad() {
+  const kt = EX.kt, tg = EX.qs[EX.qi].q, box = $('kText'), inp = $('kIn');
+  box.textContent = '';
+  for (let j = 0; j < tg.length; j++) { const sp = document.createElement('span'); sp.textContent = tg[j]; box.append(sp); }
+  inp.value = ''; kt.prev = ''; kt.cp = 0; inp.maxLength = tg.length;
+  kRender(); readQ();
+  if (EX.cd <= 0 && !EX.hold && !EX.spec) inp.focus({ preventScroll: true });
+}
+function kRender() {
+  const tg = (EX.qs[EX.qi] || { q: '' }).q, v = $('kIn').value, sp = $('kText').children;
+  for (let j = 0; j < tg.length && j < sp.length; j++) {
+    const c = j < v.length ? (v[j] === tg[j] ? 'ok' : 'bad') : (j === v.length ? 'cur' : '');
+    if (sp[j].className !== c) sp[j].className = c;
+  }
+}
+function ketikStat() {
+  const kt = EX.kt; if (!kt) return;
+  const el = ((kt.t1 || performance.now()) - kt.t0) / 60000, wpm = kt.t0 && el > 0.03 ? Math.round(kt.ok / 5 / el) : 0;
+  const pct = Math.round(100 * (kt.end ? 1 : kt.best)), acc = kt.keys ? Math.round(100 * kt.ok / kt.keys) : 100;
+  $('kStat').textContent = 'Progres ' + pct + '% · ' + wpm + ' kata/menit · Akurasi ' + acc + '%';
+}
+$('kIn').addEventListener('paste', (e) => e.preventDefault());
+$('kIn').addEventListener('input', () => {
+  if (!EX.on || EX.mode !== 'ketik' || EX.over || EX.fin || EX.spec) return;
+  const inp = $('kIn'), kt = EX.kt, q = EX.qs[EX.qi]; if (!q || kt.end) return;
+  const tg = q.q;
+  if (EX.cd > 0 || EX.hold) { inp.value = ''; kt.prev = ''; return; }
+  let v = inp.value; if (v.length > tg.length) { v = v.slice(0, tg.length); inp.value = v; }
+  let bad = false;
+  if (v.length > kt.prev.length) {
+    if (!kt.t0) kt.t0 = performance.now();
+    for (let j = kt.prev.length; j < v.length; j++) { kt.keys++; if (v[j] === tg[j]) kt.ok++; else bad = true; }
+  }
+  kt.prev = v;
+  let cp = 0; while (cp < v.length && v[cp] === tg[cp]) cp++;
+  kt.cp = cp; kt.best = Math.max(kt.best, (kt.done + cp) / kt.tc);
+  if (bad) { const b = $('kBox'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+  kRender();
+  if (v === tg) {
+    kt.done += tg.length; EX.ok1++; kt.best = Math.max(kt.best, kt.done / kt.tc);
+    if (EX.qi + 1 >= EX.qs.length) { kt.end = true; kt.t1 = performance.now(); kt.best = 1; inp.blur(); $('qMsg').textContent = '🏁 Lari ke garis finis!'; ketikStat(); }
+    else { EX.qi++; $('qNo').textContent = 'Kalimat ' + (EX.qi + 1) + '/' + EX.qs.length; $('qMsg').textContent = '🎉 Benar! Lanjut kalimat berikutnya.'; ketikLoad(); }
+  }
+});
+$('qbox').addEventListener('pointerdown', () => { if (EX.on && EX.mode === 'ketik' && !EX.fin && !EX.over && !EX.spec && EX.cd <= 0 && !EX.hold) setTimeout(() => $('kIn').focus({ preventScroll: true }), 0); });
+addEventListener('keydown', (e) => {   // ketikan pertama tidak hilang walau kolom belum fokus
+  if (!EX.on || EX.mode !== 'ketik' || EX.over || EX.fin || EX.spec || EX.cd > 0 || EX.hold || document.activeElement === $('kIn')) return;
+  if (e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !/BUTTON|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || '')) $('kIn').focus({ preventScroll: true });
+});
+function ketikFrame(dt) {
+  const kt = EX.kt, pos = player.position, zf = zfin(), z0 = 5.2;
+  if (!EX.fin) {
+    if (!EX.kf && EX.cd <= 0 && !EX.hold) { EX.kf = true; if (!kt.end) $('kIn').focus({ preventScroll: true }); }
+    const gz = z0 + (zf - z0) * Math.min(1, kt.best);
+    if (pos.z < gz) pos.z = gz;                                   // jangan melewati target progres
+    if (pos.z - gz > 0.03) { pos.z = Math.max(gz, pos.z - 10 * dt); state.dirX = 0; state.dirZ = -1; state.speed = Math.max(state.speed, 3.2); }
+    else state.speed = 0;
+    if (kt.end && pos.z <= zf + 0.4) finishRun(0);
+  }
+  botsKetik(dt);
+}
+function botsKetik(dt) {
+  const zf = zfin(), tc = EX.kt.tc;
+  for (const b of EX.bots) {
+    const p = b.g.position; let v = 0;
+    if (b.kz0 === undefined) { b.kz0 = p.z; b.kp = 0; b.kr = 2 + Math.random() * 3.2; }
+    if (!b.fin && EX.cd <= 0) { b.kp = Math.min(1, b.kp + (b.kr / tc) * dt); p.z = b.kz0 + (zf - b.kz0) * b.kp; v = b.v; if (b.kp >= 1) { b.fin = true; b.hop = 3; } }
+    botAnim(b, v, dt, 0);
+  }
+}
 function answer(i) {   // Ujian Tenang
   const q = EX.qs[EX.qi], ok = i === q.a, btn = document.querySelectorAll('#qOpts button')[i];
   if (!EX.tried) { EX.tried = true; if (ok) EX.ok1++; }
@@ -2178,13 +2382,19 @@ function finishRun(rank0) {
   const rank = rank0 || 1 + EX.bots.filter((b) => b.fin).length + mpFin();
   speak('Selesai! Hebat!'); later(() => showResult(rank), 1800);
 }
+const exScore = () => (EX.mode === 'ketik' && EX.kt ? Math.round((100 * EX.kt.ok) / Math.max(1, EX.kt.keys)) : Math.round((EX.ok1 / Math.max(1, EX.qs.length)) * 100));
 function showResult(rank) {
-  const N = EX.qs.length, st = EX.ok1 >= N * 0.8 ? '⭐⭐⭐' : EX.ok1 >= N * 0.5 ? '⭐⭐' : '⭐';
+  const N = EX.qs.length, kz = EX.mode === 'ketik' && EX.kt, sc = exScore();
+  const st = kz ? (sc >= 90 ? '⭐⭐⭐' : sc >= 70 ? '⭐⭐' : '⭐') : (EX.ok1 >= N * 0.8 ? '⭐⭐⭐' : EX.ok1 >= N * 0.5 ? '⭐⭐' : '⭐');
   EX.over = true; rkSave(rank);
-  $('resT').textContent = (rank ? 'Juara ke-' + rank + ' dari ' + (EX.bots.length + mpCount() + 1) + ' siswa! ' : '') + 'Ujian selesai!';
-  $('resS').textContent = 'Nilai akhir: ' + Math.round((EX.ok1 / N) * 100) + ' dari 100. Benar langsung: ' + EX.ok1 + ' dari ' + N + ' soal. Salah atau terpeleset: ' + EX.wrong + ' kali. ' + st;
+  $('resT').textContent = (rank ? 'Juara ke-' + rank + ' dari ' + (EX.bots.length + mpCount() + 1) + ' siswa! ' : '') + (kz ? 'Lomba ketik selesai!' : 'Ujian selesai!');
+  let wpm = 0, wr = EX.wrong;
+  if (kz) { const el = ((EX.kt.t1 || performance.now()) - EX.kt.t0) / 60000; wpm = Math.round(EX.kt.ok / 5 / Math.max(el, 0.05)); wr = EX.kt.keys - EX.kt.ok; }
+  $('resS').textContent = kz ? 'Nilai akhir: ' + sc + ' dari 100 (akurasi ketikan). Kecepatan: ' + wpm + ' kata per menit. Salah ketik: ' + wr + ' kali. ' + st
+    : 'Nilai akhir: ' + sc + ' dari 100. Benar langsung: ' + EX.ok1 + ' dari ' + N + ' soal. Salah atau terpeleset: ' + EX.wrong + ' kali. ' + st;
   $('res').hidden = false; $('qbox').hidden = true; $('resAgain').focus();
-  speak('Ujian selesai. Kamu benar ' + EX.ok1 + ' dari ' + N + ' soal. ' + (rank ? 'Kamu juara ke ' + rank + '. ' : '') + 'Hebat!');
+  speak(kz ? 'Lomba ketik selesai. Nilaimu ' + sc + '. Kecepatan ' + wpm + ' kata per menit. ' + (rank ? 'Kamu juara ke ' + rank + '. ' : '') + 'Hebat!'
+    : 'Ujian selesai. Kamu benar ' + EX.ok1 + ' dari ' + N + ' soal. ' + (rank ? 'Kamu juara ke ' + rank + '. ' : '') + 'Hebat!');
 }
 $('resAgain').addEventListener('click', () => { const l = EX.lab, m = EX.mode; EX.again = true; $('res').hidden = true; if (arena) { disposeArena(); if (tag) { player.remove(tag); tag = null; } } beginExam(l, m); });
 $('resBack').addEventListener('click', exitExam);
@@ -2198,7 +2408,7 @@ function exitExam() {
     player.position.set(LABS[lab - 1].x, 0, ARRIVE_Z);
     state.yaw = Math.PI; state.dirX = 0; state.dirZ = -1; state.speed = 0; player.rotation.y = Math.PI;
     dismissed = lab - 1; auto = null; marker.visible = false;
-    $('calmBg').hidden = true; document.body.classList.remove('inexam', 'calm');
+    $('calmBg').hidden = true; document.body.classList.remove('inexam', 'calm', 'ketik'); $('kIn').blur();
     CAMR.yaw = 0; CAMR.pitch = CAMR.p0; snapCam(); speak('Kamu kembali berdiri di depan ' + (lab === 4 ? 'gerbang tantangan.' : 'Lab ' + lab + '.'));
   });
 }
@@ -2314,6 +2524,7 @@ function exFrame(dt) {
     }
   }
   if (zona) zonaFrame(dt);
+  else if (EX.mode === 'ketik') ketikFrame(dt);
   else {
     if (!EX.fin && !EX.jump) {
       if (EX.qi < N && pos.z <= zg(EX.qi)) { const x = pos.x - AX; judge(x < -3.3 ? 0 : x > 3.3 ? 2 : 1, EX.qi); }
@@ -2349,7 +2560,7 @@ function exFrame(dt) {
     EX.rt = 0.5; let rk, extra = '';
     if (zona) rk = 1 + EX.bots.filter((b) => b.score > EX.ok1).length + mpAheadS(EX.ok1);
     else { const me = -pos.z; rk = 1 + EX.bots.filter((b) => b.fin || -b.g.position.z > me).length + mpAhead(me); if (EX.mode === 'menara') extra = ' · ⬆️ ' + Math.round(pos.y) + ' m'; }
-    $('qRank').textContent = '🏅 #' + rk + extra;
+    $('qRank').textContent = '🏅 #' + rk + extra; if (EX.mode === 'ketik') ketikStat();
   }
 }
 
@@ -2445,7 +2656,7 @@ function limbs(b, v, dt) {
 
 /* ---------- mulai: online bila bisa, simulasi bila tidak ---------- */
 function mpStart() {
-  MP.started = true;
+  MP.started = true; sbLoadLocal();
   MP.selfTag = tagSprite((ACC.role === 'admin' ? '🛡️ ' : '') + MP.name + ' ⭐', true); MP.selfTag.position.y = 2.45; player.add(MP.selfTag);
   if (!MP.cfg || !ACC.cloud) { mpSim(); return; }
   chip('🟡');
@@ -2475,6 +2686,7 @@ async function mpConnect() {
   D.onValue(D.query(D.ref(db, 'rooms/' + MP.room + '/players'), D.limitToFirst(60)), mpPlayers);
   D.onValue(D.ref(db, 'rooms/' + MP.room + '/races'), (s) => { MP.races = s.val() || {}; });
   D.onValue(D.ref(db, 'activeRoom'), (s) => roomChanged(s.val()));
+  D.onValue(D.ref(db, 'scores'), (s) => sbSet(s.val()));
 }
 function mpState() {
   const p = player.position;
@@ -2547,7 +2759,7 @@ function mpRaceSet(lab, mode, qs) {
 function mpFrame(dt) {
   if (!MP.started) return;
   if (MP.pending && !EX.on && !CUST.on) { MP.pending = false; roomPopOpen(); }
-  if (CCTV.on) cctvFrame(dt);
+  if (CCTV.on) cctvFrame(dt); else if (ACC.role === 'admin') supAuto(dt);
   if (MP.on) {
     MP.tx += dt;
     const p = player.position, mv = state.speed > 0.5 ? 1 : 0;
@@ -2566,7 +2778,7 @@ function mpFrame(dt) {
     if (a.f) { a.b.arms[0].rotation.x = a.b.arms[1].rotation.x = -2.6; g.position.y = Math.abs(Math.sin(t * 8)) * 0.5; } else g.position.y = 0;
     if (a.b.emo) botEmoPose(a.b, dt);
   }
-  if (MP.sim && !EX.on) {                              // teman bot berkeliling kampus
+  if (MP.sim && !EX.on) {                              // teman bot berkeliling sekolah
     for (const b of MP.cb) {
       const p = b.g.position; let v = 0;
       botEmote(b, dt);
@@ -2678,7 +2890,7 @@ function emoFrame(dt) {
   if (EM.t >= d) emoEnd(); else poseEmote(AVPL, EM.id, EM.t, d);
 }
 
-/* ---------- emoticon teman (bot kampus & avatar online) ---------- */
+/* ---------- emoticon teman (bot sekolah & avatar online) ---------- */
 const EMO_REPLY = [null, [1, 2], [2, 3], [3, 4], [4, 3], [4, 1], [6, 4]];
 function botEmoStart(b, id) { b.emo = { id, t: 0 }; showBubble(b.g, id); }
 function emoBotsReply(id) {
@@ -2700,7 +2912,7 @@ function botEmoPose(b, dt) {    // dipanggil setelah animasi jalan agar gestur m
 }
 
 /* =====================================================================
-   KAMERA ORBIT 360° (kampus & arena) + GERAK RELATIF KAMERA
+   KAMERA ORBIT 360° (sekolah & arena) + GERAK RELATIF KAMERA
    - geser jari / klik-tahan-geser mouse / klik kanan: putar kamera (horizontal & elevasi)
    - roda mouse: zoom; tombol 🎯: kembali ke belakang karakter dengan mulus
    ===================================================================== */
@@ -2884,7 +3096,7 @@ $('wcOut').addEventListener('click', () => { $('welcome').hidden = true; $('star
 
 /* ---------- kode room serentak ---------- */
 MP.ar = null; MP.seen = 0; MP.pending = false; MP.code = '';
-const ROOM_MODES = ['lari', 'jembatan', 'pulau', 'menara', 'zona', 'tenang'];
+const ROOM_MODES = ['lari', 'jembatan', 'pulau', 'menara', 'zona', 'tenang', 'ketik'];
 function sanitizeQs(arr) {
   if (!Array.isArray(arr) || !arr.length) return null;
   try {
@@ -2903,11 +3115,11 @@ function roomChanged(ar) {
 }
 addEventListener('storage', (e) => { if (e.key === LSROOM) { try { roomChanged(JSON.parse(e.newValue || 'null')); } catch (err) { /* abaikan */ } } });
 function genCode() { const al = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', a = new Uint8Array(5); (window.crypto || { getRandomValues: (x) => x.map(() => (Math.random() * 256) | 0) }).getRandomValues(a); return [...a].map((b) => al[b % al.length]).join(''); }
-async function roomCreate(lab, mode, n, practice) {
+async function roomCreate(lab, mode, n, practice, ktext) {
   lab = Number(lab); n = Number(n);
   if (!ROOM_MODES.includes(mode) || !(lab >= 1 && lab <= 4)) return { err: 'Pilihan room tidak valid.' };
   if (!COUNTS.includes(n)) n = 10;
-  const code = genCode(), qs = pickQuestions(lab, n);   // hanya soal milik gedung/lab yang dipilih
+  const code = genCode(), qs = mode === 'ketik' ? pickTyping(n, ktext) : pickQuestions(lab, n);   // hanya soal milik gedung/lab yang dipilih
   if (!qs.length) return { err: 'Belum ada soal untuk ' + (LAB_NAME[lab] || 'Lab ini') + '.' };
   while (qs.length > 1 && JSON.stringify(qs).length > QMAX) qs.pop();   // jaga batas ukuran data database
   const obj = { ch: await sha256('vokasi-room|' + code), lab, mode, n: qs.length, q: JSON.stringify(qs), hint: practice ? code : '', sent: 0, startAt: 0, h: MP.on ? FB.uid : 'local' };
@@ -2998,7 +3210,8 @@ function cctvFrame(dt) {
   if (CCTV.follow && (Math.hypot(JOY.x, JOY.y) > 0.3 || kb.up || kb.down || kb.left || kb.right)) cctvFree();
   CCTV.t -= dt; if (CCTV.t <= 0) { CCTV.t = 1; cctvSync(); if (supVis()) supRefresh(); }
 }
-const supCap = (s) => ({ lari: 'Lari Kilat', jembatan: 'Jembatan', pulau: 'Lompat Pulau', menara: 'Menara IT', zona: 'Sortir Paket', tenang: 'Ujian Tenang' }[s] || s);
+const skw = () => (MP.ar && MP.ar.mode === 'ketik' ? 'kalimat ' : 'skor ');
+const supCap = (s) => ({ lari: 'Lari Kilat', jembatan: 'Jembatan', pulau: 'Lompat Pulau', menara: 'Menara IT', zona: 'Sortir Paket', tenang: 'Ujian Tenang', ketik: 'Lomba Ketik' }[s] || s);
 function supRefresh() {
   if (!supVis()) return;
   const items = [];
@@ -3010,11 +3223,11 @@ function supRefresh() {
   items.forEach((it) => {
     const li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button'; b.className = 'sl' + (CCTV.follow === it.id ? ' on' : '');
-    b.textContent = it.nm + ' · ' + it.st + (it.arena ? ' · skor ' + it.s + (it.f ? ' ✔ selesai' : '') : '');
+    b.textContent = it.nm + ' · ' + it.st + (it.arena ? ' · ' + skw() + it.s + (it.f ? ' ✔ selesai' : '') : '');
     b.addEventListener('click', () => cctvFocus(it.id)); li.append(b); ul.append(li);
   });
   const f = items.find((it) => it.id === CCTV.follow);
-  $('supFocus').textContent = CCTV.on ? (f ? '👁️ Mengamati: ' + f.nm + ' — ' + f.st + (f.arena ? ' — skor ' + f.s + (f.f ? ' (selesai)' : ' (berlangsung)') : '') : 'Kamera bebas: geser untuk terbang, klik nama siswa untuk menyorot.') : '';
+  $('supFocus').textContent = CCTV.on ? (f ? '👁️ Mengamati: ' + f.nm + ' — ' + f.st + (f.arena ? ' — ' + skw() + f.s + (f.f ? ' (selesai)' : ' (berlangsung)') : '') : 'Kamera bebas: geser untuk terbang, klik nama siswa untuk menyorot.') : '';
   const ar = MP.ar;
   $('supRoomInfo').textContent = ar ? 'Room aktif: ' + supCap(ar.mode) + ' · ' + (LAB_NAME[ar.lab] || 'Lab ' + ar.lab) + ' · ' + ar.n + ' soal' + (ar.sent ? ' · kode sudah dikirim ✔' : ' · kode belum dikirim') : 'Belum ada room aktif.';
   $('supCode').hidden = !ar; $('supCodeVal').textContent = MP.code || '•••••';
@@ -3039,7 +3252,7 @@ $('supLogout').addEventListener('click', () => location.reload());
 $('supMake').addEventListener('click', async () => {
   $('supMsg').textContent = '⏳ Membuat room…';
   try {
-    const r = await roomCreate(Number($('supLab').value), $('supMode').value, Number($('supN').value), $('supPractice').checked);
+    const r = await roomCreate(Number($('supLab').value), $('supMode').value, Number($('supN').value), $('supPractice').checked, $('supText').value);
     $('supMsg').textContent = r.err ? r.err : '✅ Room dibuat. Kode: ' + r.code + ' · ' + LAB_NAME[r.lab] + ' · ' + r.n + ' soal. Tekan 📢 untuk mengirim ke siswa.';
   } catch (e) { console.warn(e); $('supMsg').textContent = 'Gagal membuat room (cek aturan database).'; }
   supRefresh();
@@ -3052,17 +3265,41 @@ $('supCloseRoom').addEventListener('click', async () => { try { await roomClose(
 /* =====================================================================
    REKAP NILAI (0-100) + UNDUH CSV + SERTIFIKAT KELULUSAN A4
    ===================================================================== */
+const SUPW = { t: 0, seen: 0 };
+function arenaStudent() { for (const [id, a] of MP.rem) if (a.alive && a.k !== 1 && a.r) return id; return ''; }
+function supAuto(dt) {   // begitu siswa masuk arena setelah kode dikirim, guru otomatis ikut masuk untuk mengawasi
+  if (!MP.ar || !MP.ar.sent || MP.ar.sent === SUPW.seen) return;
+  SUPW.t -= dt; if (SUPW.t > 0) return; SUPW.t = 1;
+  const id = arenaStudent();
+  if (id) { SUPW.seen = MP.ar.sent; cctvFocus(id); $('supMsg').textContent = '👁️ Kamu otomatis masuk arena untuk mengawasi siswa.'; speak('Siswa mulai ujian. Kamu masuk arena untuk mengawasi.'); }
+}
+$('supWatch').addEventListener('click', () => {
+  const id = arenaStudent();
+  if (id) { SUPW.seen = MP.ar ? MP.ar.sent : 0; cctvFocus(id); $('supMsg').textContent = '👁️ Mengawasi di arena. Klik nama siswa lain untuk pindah sorotan.'; }
+  else $('supMsg').textContent = 'Belum ada siswa di arena. Tunggu mereka memasukkan kode room.';
+});
+$('supBoardReset').addEventListener('click', async () => {
+  if (!confirm('Reset Papan Nilai di taman? Semua nilai di papan akan dihapus.')) return;
+  try { await sbReset(); $('sbMsg').textContent = '✅ Papan nilai sudah direset.'; speak('Papan nilai direset.'); } catch (e) { console.warn(e); $('sbMsg').textContent = 'Gagal reset (cek aturan database).'; }
+});
+$('sbGo').addEventListener('click', () => {
+  if (!started || EX.on) return;
+  closePanel(false); walkTo(SB.x, SB.z + 3.6);
+  const r = sbRows();
+  speak(r.length ? 'Papan nilai. Juara satu ' + r[0].n + ' dengan nilai ' + Math.round(r[0].s) + '.' : 'Papan nilai masih kosong.');
+});
 const RK_KEY = 'asesmen3d.rekap.v1';
-const MODE_NAME = { lari: 'Lari Kilat', jembatan: 'Jembatan Jatuh Bangun', pulau: 'Lompat Pulau', menara: 'Menara Puncak IT', zona: 'Zona Sortir Paket', tenang: 'Ujian Tenang' };
+const MODE_NAME = { lari: 'Lari Kilat', jembatan: 'Jembatan Jatuh Bangun', pulau: 'Lompat Pulau', menara: 'Menara Puncak IT', zona: 'Zona Sortir Paket', tenang: 'Ujian Tenang', ketik: 'Lomba Ketik' };
 const kkm = () => (Number.isFinite(CFG.kkm) ? CFG.kkm : 70);
 function rkLoad() { try { const a = JSON.parse(localStorage.getItem(RK_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function rkStore(a) { try { localStorage.setItem(RK_KEY, JSON.stringify(a.slice(-500))); return true; } catch (e) { return false; } }
 function rkSave() {   // dipanggil otomatis saat ujian selesai
-  const N = EX.qs.length, lab = LABS[EX.lab - 1];
+  const N = EX.qs.length, lab = LABS[EX.lab - 1], kz = EX.mode === 'ketik' && EX.kt, sc = exScore();
   const a = rkLoad();
   a.push({ t: Date.now(), n: MP.name || 'Siswa', room: MP.room || '-', lab: EX.lab, labName: lab ? lab.title : '-', mode: EX.mode,
-    ok: EX.ok1, N, wrong: EX.wrong, score: Math.round((EX.ok1 / Math.max(1, N)) * 100) });
+    ok: kz ? EX.kt.ok : EX.ok1, N: kz ? EX.kt.keys : N, wrong: kz ? EX.kt.keys - EX.kt.ok : EX.wrong, score: sc });
   rkStore(a);
+  sbPost(sc);
 }
 const fmtDate = (t) => new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 const fmtDT = (t) => { const d = new Date(t), p = (n) => String(n).padStart(2, '0'); return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
