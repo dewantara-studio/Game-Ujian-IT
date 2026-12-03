@@ -2422,7 +2422,7 @@ const FIREBASE_CONFIG = Object.assign({
   projectId: "game-ujian-it",
   appId: "1:66632478117:web:ea0e64c05e87d336cd0c4c"
 }, window.FIREBASE_CONFIG || {});
-const FB_VER = '12.16.0';
+const FB_VER = '11.10.0';
 const MP = { cfg: !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL && FIREBASE_CONFIG.projectId), started: false, on: false, sim: false,
   name: '', room: '', col: 0, uid: '', rem: new Map(), races: {}, off: 0, tx: 0, lx: 1e9, lz: 1e9, lr: '', lf: false, lm: 0, ls: 0, cb: [], db: null, me: null, D: null, selfTag: null, ct: 0, e: 0, eq: 0 };
 const mpNow = () => Date.now() + MP.off;
@@ -2748,7 +2748,7 @@ function camUpdate(dt, zoom) {
    - Cadangan localStorage bila Firebase belum dikonfigurasi / sedang offline
    ===================================================================== */
 const TEACHER_HASH = '3df705f584e75d039e41ad88b5910115ed5990ea8cd6cfc0b0dc2eb559de5577';   // SHA-256 dari kode rahasia guru (bukan kode aslinya)
-const FB = { p: null, D: null, db: null, uid: '', ok: false };
+const FB = { p: null, D: null, db: null, uid: '', ok: false, err: '' };
 const ACC = { u: '', role: 'student', avatar: '', cloud: false };
 const LSU = 'asesmen3d.users.v1', LSROOM = 'asesmen3d.activeRoom.v1';
 
@@ -2764,7 +2764,12 @@ function fbInit() {
     D.onValue(D.ref(FB.db, '.info/serverTimeOffset'), (s) => { MP.off = Number(s.val()) || 0; });
     return FB;
   })();
-  FB.p.catch((e) => { console.warn('Firebase tidak tersedia, memakai mode offline:', e); FB.ok = false; });
+  FB.p.then(() => { const w = document.getElementById('whoMode'); if (w) w.textContent = '🟢 Mode Online: akun & teman sekelas tersinkron lewat Firebase.'; });
+  FB.p.catch((e) => {
+    console.warn('Firebase tidak tersedia:', e); FB.ok = false;
+    FB.err = (e && (e.code || e.message)) || String(e);
+    const w = document.getElementById('whoMode'); if (w) w.textContent = '🔴 Gagal terhubung ke Firebase (' + FB.err + '). Lihat README bagian "Kalau masih offline".';
+  });
   return FB.p;
 }
 fbInit();
@@ -2796,6 +2801,7 @@ async function authRegister(u, pin, role, code) {
   let ac = '';
   if (role === 'admin') { ac = await sha256('vokasi-it-guru|' + code); if (ac !== TEACHER_HASH) return { err: 'Kode Rahasia Guru belum tepat.' }; }
   const salt = randHex(8), ph = await pinHash(salt, pin, u), cloud = await fbWait();
+  if (MP.cfg && !cloud) return { err: 'Tidak bisa terhubung ke server (' + (FB.err || 'timeout') + '). Akun tidak dibuat.' };
   if (cloud) {
     const D = FB.D, db = FB.db;
     if ((await D.get(D.ref(db, 'users/' + u + '/pub'))).exists()) return { err: 'Username sudah dipakai. Coba yang lain.' };
@@ -2807,7 +2813,9 @@ async function authRegister(u, pin, role, code) {
   return { ok: true };
 }
 async function authLogin(u, pin) {
-  if (await fbWait()) {
+  const okc = await fbWait();
+  if (MP.cfg && !okc) return { err: 'Tidak bisa terhubung ke server (' + (FB.err || 'timeout') + ').' };
+  if (okc) {
     const D = FB.D, db = FB.db, snap = await D.get(D.ref(db, 'users/' + u + '/pub'));
     if (!snap.exists()) return { err: 'Akun tidak ditemukan. Daftar dulu ya.' };
     const pub = snap.val(), ph = await pinHash(pub.salt, pin, u);
@@ -2840,7 +2848,7 @@ $('tabLogin').addEventListener('click', () => auTab(false)); $('tabReg').addEven
 document.querySelectorAll('input[name=auR]').forEach((r) => r.addEventListener('change', () => auTab(true)));
 $('auPin').addEventListener('input', () => { $('auPin').value = $('auPin').value.replace(/\D/g, '').slice(0, 4); });
 ['auUser', 'auPin', 'auCode'].forEach((id) => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnStart').click(); }));
-$('whoMode').textContent = MP.cfg ? '🟢 Mode Online: akun & teman sekelas tersinkron lewat Firebase.' : '🟡 Mode Simulasi Offline: akun tersimpan di perangkat ini, 15 teman bot menemani.';
+$('whoMode').textContent = MP.cfg ? '🟡 Menghubungkan ke Firebase...' : '🟡 Mode Simulasi Offline: akun tersimpan di perangkat ini, 15 teman bot menemani.';
 try { const s = localStorage.getItem('asesmen3d.lastUser'); if (s) $('auUser').value = s; } catch (e) { /* abaikan */ }
 async function authSubmit() {
   if (auBusy) return;
