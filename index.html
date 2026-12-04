@@ -197,6 +197,21 @@
   .ob.rare{border-color:#f59e0b;background:#fffbeb}.ob.rare[aria-pressed=true]{background:#1d4ed8;color:#fff}
   .sw.rare{border-color:#f59e0b;box-shadow:0 0 0 2px #fde68a}
   .ob.lk,.sw.lk{opacity:.65;border-style:dashed}
+  #res.peek{top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-height:none;padding:10px 16px}
+  #res.peek #resS,#res.peek #resPod,#res.peek #resPts,#res.peek #resAgain,#res.peek #resBack{display:none}
+  #res.peek h2{margin-bottom:8px}#res.peek #resPeek{margin-bottom:0}
+  #resPod{font-weight:900;background:#fef3c7;color:#78350f;border:3px solid #f59e0b;border-radius:14px;padding:6px 12px}
+  #resPts{font-weight:800}
+  body.hc #resPod{background:#000;color:#ffe500;border-color:#ffe500}
+  #cdOv{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);z-index:9;text-align:center;pointer-events:none;width:min(560px,92vw)}
+  #cdSub{margin:0 auto;display:inline-block;font-weight:900;font-size:clamp(16px,3.4vw,24px);line-height:1.25;background:#0b1b33;color:#fff;border:4px solid #f5b800;border-radius:18px;padding:8px 18px}
+  #cdSub:empty{display:none}
+  #cdNum{font-weight:900;font-size:clamp(96px,26vw,210px);line-height:1;color:#facc15;-webkit-text-stroke:10px #0b1b33;paint-order:stroke fill;letter-spacing:.02em}
+  #cdNum.pulse{animation:cdp .9s ease-out}#cdNum.go{color:#22c55e;font-size:clamp(70px,20vw,160px)}
+  @keyframes cdp{0%{transform:scale(1.6);opacity:0}25%{opacity:1}100%{transform:scale(.92);opacity:.92}}
+  @media (prefers-reduced-motion:reduce){#cdNum.pulse{animation:none}}
+  body.hc #cdSub{background:#000;color:#ffe500;border-color:#ffe500}body.hc #cdNum{color:#ffe500;-webkit-text-stroke-color:#000}
+  body.gate #qText,body.gate #qOpts,body.gate #kText,body.gate #kIn{visibility:hidden}
   #custWin{margin:0;flex-shrink:0;font-weight:800;font-size:clamp(12px,2.2vw,14px);line-height:1.25;background:#fef3c7;color:#78350f;border:3px solid #f59e0b;border-radius:12px;padding:4px 10px}
   body.hc #custWin{background:#000;color:#ffe500;border-color:#ffe500}body.hc .ob.rare{background:#000;color:#ffe500;border-color:#ffe500}
   #custPanel .actbar{flex-shrink:0;display:flex;gap:8px;align-items:stretch;padding-top:8px;border-top:3px solid var(--line)}
@@ -402,6 +417,7 @@
 </section>
 
 <div id="calmBg" hidden></div>
+<div id="cdOv" role="status" aria-live="polite" hidden><p id="cdSub"></p><div id="cdNum" aria-hidden="true"></div></div>
 
 <section id="qbox" aria-label="Soal ujian" hidden>
   <div class="qlab" id="qLab"></div>
@@ -430,7 +446,10 @@
 
 <section id="res" class="dlg" role="dialog" aria-labelledby="resT" hidden>
   <h2 id="resT"></h2>
+  <p id="resPod" hidden></p>
   <p id="resS"></p>
+  <p id="resPts"></p>
+  <button class="mbtn" id="resPeek" hidden></button>
   <button class="mbtn" id="resAgain">🔁 Ulangi Ujian</button>
   <button class="mbtn" id="resBack">🏠 Kembali ke Sekolah</button>
 </section>
@@ -505,8 +524,9 @@
 </section>
 
 <section id="roomPop" class="dlg" role="alertdialog" aria-labelledby="rpT" hidden>
-  <h2 id="rpT">📢 Ujian Dimulai!</h2>
+  <h2 id="rpT">📢 Kode Room Dikirim!</h2>
   <p class="rpBig">Masukkan Kode Room dari Guru</p>
+  <p>Setelah masuk, tunggu guru menekan tombol Mulai. Semua siswa mulai bersama setelah hitung mundur.</p>
   <input id="rpCode" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="IT729" aria-label="Kode Room 5 karakter">
   <p id="rpErr" role="alert"></p>
   <button class="mbtn" id="rpGo">✅ Masuk Ujian</button>
@@ -536,6 +556,10 @@
     <div id="supCode" hidden>
       <p class="supNote">Kode Room:</p><div id="supCodeVal">•••••</div>
       <button class="big" id="supSend">📢 Kirim Kode Room ke Semua Siswa</button>
+      <label>Hitung mundur <select id="supCd"><option value="5">5 detik</option><option value="10" selected>10 detik</option><option value="15">15 detik</option><option value="30">30 detik</option></select></label>
+      <button class="big" id="supGo" disabled>▶️ Mulai Ujian untuk Semua</button>
+      <button class="t" id="supCancel" hidden>↩️ Batalkan Hitung Mundur</button>
+      <p id="supWait" class="supNote" role="status"></p>
       <button class="t" id="supCloseRoom">⏹ Tutup Room</button>
     </div>
     <p id="supRoomInfo" class="supNote"></p>
@@ -1727,7 +1751,7 @@ function custRefresh() {
     if (g.sw) b.textContent = on ? '✓' : (lk ? '🔒' : '');
     b.disabled = (g.k === 'tcol' && Lk.top === 1) || (g.k === 'bagc' && Lk.bag === 0) || (g.k === 'hat' && Lk.hair === 4 && i > 0);
   });
-  $('custWin').textContent = ACC.wins >= WIN_NEED ? '🌟 Item langka ⭐ sudah terbuka! Pilih sesukamu.' : '🏆 Juara 1: ' + ACC.wins + ' dari ' + WIN_NEED + '. Raih juara 1 ' + WIN_NEED + ' kali untuk membuka item langka ⭐ (bergembok 🔒).';
+  $('custWin').textContent = (ACC.wins >= WIN_NEED ? '🌟 Item langka ⭐ sudah terbuka! Pilih sesukamu.' : '🏆 Juara 1: ' + ACC.wins + ' dari ' + WIN_NEED + '. Raih juara 1 ' + WIN_NEED + ' kali untuk membuka item langka ⭐ (bergembok 🔒).') + ' Total poin: ' + ACC.pts + '.';
   CG.forEach((g) => {
     CUST.titles[g.k].textContent = g.t + (g.sw ? ': ' + g.n[Lk[g.k]] + (g.k === 'tcol' && Lk.top === 1 ? ' (warna baku seragam)' : '') : '') + (g.k === 'hat' && Lk.hair === 4 ? ' (tidak untuk hijab)' : '');
   });
@@ -2142,7 +2166,7 @@ const LCOL = [0xdc2626, 0x2563eb, 0x16a34a], LTXT = ['A', 'B', 'C'];
 const NAMES = ['Adi', 'Bima', 'Citra', 'Dewi', 'Eko', 'Fitri', 'Gilang', 'Hana', 'Indra', 'Joko', 'Kirana', 'Lutfi', 'Maya', 'Nando', 'Putri'];
 const BOUNDS0 = Object.assign({}, BOUNDS);
 const EX = { on: false, freeze: false, mode: '', lab: 0, qs: [], qi: 0, ok1: 0, wrong: 0, tried: false, fin: false, bots: [], anim: [], planks: {},
-  hop: 0, slip: 0, lock: null, rt: 0, cd: 0, tk: 0, over: false, rk: '', again: false, jump: null, fx: [], zs: '', zt: 0, zw: 0, zb: [], zm: [], spec: false, room: false, hold: false, cs: 0, kt: null, kf: false };
+  hop: 0, pod: null, gate: '', gn: -1, gs: 0, slip: 0, lock: null, rt: 0, cd: 0, tk: 0, over: false, rk: '', again: false, jump: null, fx: [], zs: '', zt: 0, zw: 0, zb: [], zm: [], spec: false, room: false, hold: false, cs: 0, kt: null, kf: false };
 let arena = null, tag = null, pendingLab = 0;
 const zg = (k) => -k * SP - 8;                       // garis gerbang soal ke-k
 const KLEN = 120;                                    // panjang lintasan Lomba Ketik
@@ -2191,9 +2215,9 @@ function letterTex(i) {
 
 /* ---------- avatar teman sekelas (tampilan bervariasi) ---------- */
 function makeBot(i, nm, look) {
-  const a = buildAvatar(look || randLook(i + 1)), g = new THREE.Group(); g.add(a.rg);
+  const lk = look || randLook(i + 1), a = buildAvatar(lk), g = new THREE.Group(); g.add(a.rg);
   g.add(tagSprite(nm || NAMES[i], false)); g.scale.setScalar(0.92); g.rotation.y = Math.PI;
-  return { g, rg: a.rg, arms: [a.armL, a.armR], legs: [a.legL, a.legR], up: a.up, hd: a.hd, els: [a.elL, a.elR],
+  return { nm: nm || NAMES[i], lk, g, rg: a.rg, arms: [a.armL, a.armR], legs: [a.legL, a.legR], up: a.up, hd: a.hd, els: [a.elL, a.elR],
     av: { aL: a.armL, aR: a.armR, eL: a.elL, eR: a.elR, up: a.up, hd: a.hd, root: g }, emo: null, reply: null, emoCd: 10 + Math.random() * 30,
     ph: Math.random() * 6, sp: 0, mv: 0, qi: 0, lane: -1, wait: 0, slip: 0, hop: 0, fin: false, jx: 0, jump: null, score: 0, zone: -1, tgt: null,
     v: 2.9 + Math.random() * 1.4, skill: 0.55 + Math.random() * 0.4 };
@@ -2208,7 +2232,7 @@ function disposeArena() {
     if (o.geometry) o.geometry.dispose();
     for (const m of (o.material ? [].concat(o.material) : [])) { if (m === AV_MAT) continue; if (m.map && m.map !== grassTex) m.map.dispose(); m.dispose(); }
   });
-  arena = null; EX.bots = []; EX.anim = []; EX.planks = {};
+  arena = null; EX.bots = []; EX.anim = []; EX.planks = {}; EX.pod = null;
 }
 function spawnBots() {
   if (EX.spec) { EX.bots = []; return; }                // arena pengamat (CCTV): hanya siswa nyata
@@ -2381,12 +2405,12 @@ function beginExam(lab, mode, opt) {   // opt = { qs, rk, startAt } untuk ujian 
   if (!qs.length) { speak('Belum ada soal. Guru bisa menambah soal di Pengaturan Ujian.'); return; }
   Object.assign(EX, { on: true, mode, lab, qs, qi: 0, ok1: 0, wrong: 0, tried: false, fin: false, over: false, anim: [], planks: {}, hop: 0, slip: 0,
     lock: null, rt: 0, tk: EX.tk + 1, jump: null, fx: [], zs: '', spec: false, room: !!opt, cs: 0, kt: mode === 'ketik' ? ktNew(qs) : null, kf: false,
-    cd: mode === 'tenang' ? 0 : (opt && opt.startAt ? Math.max(2.5, (opt.startAt - mpNow()) / 1000) : 2.5),
-    hold: !!opt && mode !== 'tenang', freeze: mode === 'tenang' || mode === 'ketik' || (!!opt && mode !== 'tenang') });
+    cd: mode === 'tenang' ? 0 : (opt && opt.startAt ? Math.max(2.5, (opt.startAt - mpNow()) / 1000) : (opt ? 9999 : 2.5)),
+    hold: !!opt && mode !== 'tenang', gate: opt ? (opt.startAt > 0 ? 'count' : 'wait') : '', gn: -1, gs: 0, freeze: mode === 'tenang' || mode === 'ketik' || (!!opt && mode !== 'tenang') });
   auto = null; marker.visible = false;
   EX.rk = mode === 'tenang' ? '' : (opt ? opt.rk : lab + '-' + mode); if (EX.rk && !joined) mpRaceSet(lab, mode, qs);
   fade(() => {
-    document.body.classList.add('inexam'); document.body.classList.toggle('calm', mode === 'tenang');
+    document.body.classList.add('inexam'); document.body.classList.toggle('calm', mode === 'tenang'); document.body.classList.toggle('gate', !!EX.gate);
     if (mode !== 'tenang') {
       buildArena();
       if (mode === 'zona') Object.assign(BOUNDS, { minX: AX - 12, maxX: AX + 12, minZ: ZZ - 6, maxZ: 12 });
@@ -2399,11 +2423,43 @@ function beginExam(lab, mode, opt) {   // opt = { qs, rk, startAt } untuk ujian 
     showQ();
   });
 }
-function readQ() { const q = EX.qs[EX.qi]; if (q && EX.mode === 'ketik') speak('Ketik kalimat ini: ' + q.q); else if (q) speak('Soal ' + (EX.qi + 1) + '. ' + q.q + ' Pilihan A. ' + q.o[0] + '. Pilihan B. ' + q.o[1] + '. Pilihan C. ' + q.o[2] + '.'); }
+function readQ() { if (EX.gate) return; const q = EX.qs[EX.qi]; if (q && EX.mode === 'ketik') speak('Ketik kalimat ini: ' + q.q); else if (q) speak('Soal ' + (EX.qi + 1) + '. ' + q.q + ' Pilihan A. ' + q.o[0] + '. Pilihan B. ' + q.o[1] + '. Pilihan C. ' + q.o[2] + '.'); }
 const HINT = { tenang: 'Pilih satu jawaban. Santai saja, tidak ada waktu.', lari: 'Lari ke gerbang jawabanmu, atau sentuh pilihan A B C.',
   jembatan: 'Pilih jawaban untuk membangun jembatan.', pulau: 'Lompati batu pijakan jawabanmu!', menara: 'Jawab benar untuk naik tangga ke puncak!',
   zona: 'Lari ke zona jawabanmu sebelum waktu habis!',
   ketik: 'Ketik sesuai teks. Huruf biru = benar, merah = salah. Hapus lalu betulkan.' };
+/* ---------- gerbang mulai serentak: tunggu guru menekan Mulai, lalu hitung mundur bersama ---------- */
+function gateShow(sub, num, cls) {
+  $('cdOv').hidden = false; $('cdSub').textContent = sub; const n = $('cdNum'); n.textContent = num; n.className = '';
+  if (cls) { void n.offsetWidth; n.className = cls; }
+}
+function gateEnd(flash) {
+  EX.gate = ''; document.body.classList.remove('gate');
+  if (flash) { gateShow('', 'MULAI!', 'go'); setTimeout(() => { if (!EX.gate) $('cdOv').hidden = true; }, 1000); if (EX.on && EX.qs.length && !EX.over) readQ(); }
+  else $('cdOv').hidden = true;
+}
+function gateTick() {
+  if (!EX.on || !EX.gate) return;
+  const ar = MP.ar, sa = ar ? Number(ar.startAt) || 0 : 0, left = (sa - mpNow()) / 1000;
+  if (EX.gate === 'wait') {
+    if (sa > 0) { EX.gate = 'count'; EX.gn = -1; }
+    else {
+      if (EX.mode !== 'tenang') EX.cd = 9999;
+      gateShow(ar ? '⏳ Menunggu guru menekan tombol Mulai…' : '⚠️ Room ditutup guru. Tekan Kembali untuk keluar.', '');
+      if (!EX.gs) { EX.gs = 1; speak('Menunggu guru memulai ujian.'); }
+      return;
+    }
+  }
+  if (sa === 0) { EX.gate = 'wait'; EX.gs = 0; return; }          // guru membatalkan hitung mundur
+  if (left > 0) {
+    if (EX.mode !== 'tenang') EX.cd = left;
+    const n = Math.ceil(left);
+    if (n !== EX.gn) { EX.gn = n; gateShow('Bersiap… ujian dimulai bersama!', String(n), 'pulse'); if (n <= 5) speak(String(n)); else if (EX.gs < 2) { EX.gs = 2; speak('Ujian dimulai dalam ' + n + ' detik.'); } }
+  } else if (EX.hold && EX.mode !== 'tenang') {                   // siswa yang masuk setelah mulai: masa siap 2,5 detik
+    const n = Math.max(1, Math.ceil(EX.cd));
+    if (n !== EX.gn) { EX.gn = n; gateShow('Ujian sudah berjalan. Bersiap!', String(n), 'pulse'); }
+  } else gateEnd(true);
+}
 function showQ() {
   const q = EX.qs[EX.qi]; if (!q) return;
   EX.tried = false;
@@ -2422,7 +2478,7 @@ $('qSay').addEventListener('click', readQ);
 $('qBack').addEventListener('click', exitExam);
 $('qHide').addEventListener('click', () => { const on = $('qbox').classList.toggle('min'); $('qHide').setAttribute('aria-pressed', String(on)); });
 $('qOpts').addEventListener('click', (e) => {
-  const b = e.target.closest('button'); if (!b || b.disabled || !EX.on || EX.over || EX.fin) return;
+  const b = e.target.closest('button'); if (!b || b.disabled || !EX.on || EX.over || EX.fin || EX.gate) return;
   const i = Number(b.dataset.i);
   if (EX.mode === 'tenang') answer(i);
   else if (EX.mode === 'zona') { if (EX.zs === 'think') walkTo(AX + ZX[i], ZZ + 1.2); }
@@ -2539,27 +2595,97 @@ function finishRun(rank0) {
   speak('Selesai! Hebat!'); later(() => showResult(rank), 1800);
 }
 const exScore = () => (EX.mode === 'ketik' && EX.kt ? Math.round((100 * EX.kt.ok) / Math.max(1, EX.kt.keys)) : Math.round((EX.ok1 / Math.max(1, EX.qs.length)) * 100));
+/* ---------- podium juara 1-2-3 (muncul di arena setelah ujian selesai) ---------- */
+const POD_H = [1.5, 1.05, 0.7], POD_X = [0, -2.2, 2.2], POD_C = [0xf5b800, 0xcbd5e1, 0xcd7f32], POD_Y0 = 0.12;
+function podiumList(rank) {   // klasemen: pesaing diurutkan, lalu pemain disisipkan di peringkatnya
+  const zona = EX.mode === 'zona', o = [];
+  for (const b of EX.bots) o.push({ n: b.nm, lk: b.lk, fin: !!b.fin, sc: b.score, pg: -b.g.position.z });
+  for (const a of mpSame()) o.push({ n: a.nm, lk: decodeLook(a.lk) || randLook(mpHash(a.nm)), fin: !!a.f, sc: a.s, pg: -a.tz });
+  o.sort(zona ? (p, q) => q.sc - p.sc : (p, q) => (q.fin - p.fin) || (q.pg - p.pg));
+  const pending = !zona && o.some((x) => !x.fin);
+  o.splice(Math.min(Math.max(rank, 1) - 1, o.length), 0, { me: true, n: MP.name || ACC.u || 'Kamu' });
+  return { all: o, pending };
+}
+function podiumBuild(rank) {
+  if (!arena || EX.mode === 'tenang' || !rank) return null;
+  const { all, pending } = podiumList(rank), pos = player.position, yaw = CAMR.yaw, fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+  const by = EX.mode === 'menara' ? gy(pos.z) : 0, pod = new THREE.Group();
+  pod.position.set(pos.x - AX + fx * 7, by, pos.z + fz * 7); pod.rotation.y = yaw; arena.add(pod);
+  const mesh = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; pod.add(m); return m; };
+  mesh(new THREE.CylinderGeometry(5.2, 5.4, POD_Y0, 40), std(0x0f2a4a, 0.7, 0.1), 0, POD_Y0 / 2, 0);
+  const ring = mesh(new THREE.TorusGeometry(5.3, 0.07, 8, 56), std(0xf5b800, 0.3, 0.8), 0, POD_Y0, 0); ring.rotation.x = Math.PI / 2;
+  const bd = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 2.6), new THREE.MeshBasicMaterial({ map: canvasTex(512, 156, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#0b1b33'); g.addColorStop(1, '#1d4ed8'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.strokeStyle = '#f5b800'; c.lineWidth = 8; rrect(c, 6, 6, w - 12, h - 12, 22); c.stroke();
+    c.fillStyle = '#f5b800'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 64px "Segoe UI",Arial,sans-serif'; c.fillText('🏆 PODIUM JUARA', w / 2, h / 2 + 4);
+  }) }));
+  bd.position.set(0, 3.5, -2.6); pod.add(bd);
+  const cl = []; let myTop = null;
+  for (let i = 0; i < 3; i++) {
+    const h = POD_H[i], top = POD_Y0 + h;
+    mesh(new THREE.BoxGeometry(2, h, 2), std(POD_C[i], 0.35, 0.6), POD_X[i], POD_Y0 + h / 2, 0);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(1, Math.min(1, h - 0.15)), new THREE.MeshBasicMaterial({ transparent: true, map: canvasTex(128, 128, (c, w, hh) => {
+      c.fillStyle = '#0b1b33'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 100px "Segoe UI",Arial,sans-serif'; c.fillText(String(i + 1), w / 2, hh / 2 + 6);
+    }) }));
+    pl.position.set(POD_X[i], POD_Y0 + h / 2, 1.012); pod.add(pl);
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(1.2, 4.5, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff2b0, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+    beam.position.set(POD_X[i], top + 2.25, 0); pod.add(beam);
+    const who = all[i];
+    if (!who) continue;
+    if (who.me) myTop = { x: POD_X[i], y: top };
+    else { const b = makeBot(0, who.n, who.lk); b.g.rotation.y = 0; b.g.position.set(POD_X[i], top, 0); pod.add(b.g); cl.push({ b, y: top }); }
+  }
+  let conf = null, vy = null;
+  if (!REDUCED) {
+    const n = 140, arr = new Float32Array(n * 3), col = new Float32Array(n * 3), pal = [[1, 0.8, 0.1], [1, 0.3, 0.5], [0.2, 0.8, 1], [1, 1, 1], [0.5, 0.9, 0.4]]; vy = new Float32Array(n);
+    for (let i = 0; i < n; i++) { arr[i * 3] = (Math.random() - 0.5) * 9; arr[i * 3 + 1] = Math.random() * 6; arr[i * 3 + 2] = (Math.random() - 0.5) * 6; vy[i] = 0.6 + Math.random() * 0.9; const c = pal[i % pal.length]; col.set(c, i * 3); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(arr, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    conf = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.16, vertexColors: true })); conf.frustumCulled = false; pod.add(conf);
+  }
+  EX.pod = { cl, conf, vy, me: !!myTop, my: 0 };
+  if (myTop) {
+    pod.updateMatrixWorld(true);
+    const v = pod.localToWorld(new THREE.Vector3(myTop.x, myTop.y, 0)); player.position.copy(v); EX.pod.my = v.y;
+    player.rotation.y = yaw; state.yaw = yaw; state.dirX = Math.sin(yaw); state.dirZ = Math.cos(yaw); rig.rotation.set(0, 0, 0); marker.visible = false;
+  }
+  const nm = ['🥇', '🥈', '🥉'], txt = all.slice(0, 3).map((x, i) => nm[i] + ' ' + (x.me ? x.n + ' (kamu)' : x.n)).join('  ·  ') + (pending ? '  (klasemen sementara, siswa lain masih berlari)' : '');
+  return { txt };
+}
+function podFrame(dt) {
+  const p = EX.pod;
+  p.cl.forEach((c, i) => { c.b.g.position.y = c.y + (REDUCED ? 0 : Math.abs(Math.sin(t * 6 + i * 1.3)) * 0.14); c.b.arms[0].rotation.x = c.b.arms[1].rotation.x = -2.7; });
+  if (p.conf) {
+    const ar = p.conf.geometry.attributes.position, a = ar.array;
+    for (let i = 0; i < a.length; i += 3) { a[i + 1] -= p.vy[i / 3] * dt * 2; a[i] += Math.sin(t * 2 + i) * dt * 0.4; if (a[i + 1] < 0.15) a[i + 1] = 6 + Math.random(); }
+    ar.needsUpdate = true;
+  }
+}
 function showResult(rank) {
   const N = EX.qs.length, kz = EX.mode === 'ketik' && EX.kt, sc = exScore();
   const st = kz ? (sc >= 90 ? '⭐⭐⭐' : sc >= 70 ? '⭐⭐' : '⭐') : (EX.ok1 >= N * 0.8 ? '⭐⭐⭐' : EX.ok1 >= N * 0.5 ? '⭐⭐' : '⭐');
   EX.over = true; rkSave(rank);
+  const pod = podiumBuild(rank);
   $('resT').textContent = (rank ? 'Juara ke-' + rank + ' dari ' + (EX.bots.length + mpCount() + 1) + ' siswa! ' : '') + (kz ? 'Lomba ketik selesai!' : 'Ujian selesai!');
   let wpm = 0, wr = EX.wrong;
   if (kz) { const el = ((EX.kt.t1 || performance.now()) - EX.kt.t0) / 60000; wpm = Math.round(EX.kt.ok / 5 / Math.max(el, 0.05)); wr = EX.kt.keys - EX.kt.ok; }
   $('resS').textContent = kz ? 'Nilai akhir: ' + sc + ' dari 100 (akurasi ketikan). Kecepatan: ' + wpm + ' kata per menit. Salah ketik: ' + wr + ' kali. ' + st
     : 'Nilai akhir: ' + sc + ' dari 100. Benar langsung: ' + EX.ok1 + ' dari ' + N + ' soal. Salah atau terpeleset: ' + EX.wrong + ' kali. ' + st;
   if (WINMSG) $('resS').textContent += ' ' + WINMSG;
-  $('res').hidden = false; $('qbox').hidden = true; $('resAgain').focus();
+  $('resPod').hidden = !pod; $('resPod').textContent = pod ? pod.txt : '';
+  $('resPts').textContent = PTS.P > 1 && EX.mode !== 'tenang' ? '⭐ Poin ujian ini: +' + PTS.add + ' (juara ' + rank + ' dari ' + PTS.P + ' siswa). Total poinmu: ' + PTS.tot + '.' : '⭐ Poin hanya diberikan di lomba yang punya lawan. Total poinmu: ' + PTS.tot + '.';
+  $('res').classList.toggle('peek', !!pod); $('resPeek').hidden = !pod; if (pod) $('resPeek').textContent = '📋 Tampilkan Hasil & Poin';
+  $('res').hidden = false; $('qbox').hidden = true; ($('res').classList.contains('peek') ? $('resPeek') : $('resAgain')).focus();
   speak((kz ? 'Lomba ketik selesai. Nilaimu ' + sc + '. Kecepatan ' + wpm + ' kata per menit. ' + (rank ? 'Kamu juara ke ' + rank + '. ' : '') + 'Hebat!'
-    : 'Ujian selesai. Kamu benar ' + EX.ok1 + ' dari ' + N + ' soal. ' + (rank ? 'Kamu juara ke ' + rank + '. ' : '') + 'Hebat!') + (WINMSG ? ' ' + WINMSG : ''));
+    : 'Ujian selesai. Kamu benar ' + EX.ok1 + ' dari ' + N + ' soal. ' + (rank ? 'Kamu juara ke ' + rank + '. ' : '') + 'Hebat!') + (pod ? ' Podium: juara satu ' + pod.txt.split('  ·  ')[0].slice(3).replace(' (kamu)', '') + '.' : '') + (PTS.add ? ' Kamu mendapat ' + PTS.add + ' poin.' : '') + (WINMSG ? ' ' + WINMSG : ''));
   WINMSG = '';
 }
+$('resPeek').addEventListener('click', () => { const pk = $('res').classList.toggle('peek'); $('resPeek').textContent = pk ? '📋 Tampilkan Hasil & Poin' : '🏆 Lihat Podium'; $('resPeek').focus(); });
 $('resAgain').addEventListener('click', () => { const l = EX.lab, m = EX.mode; EX.again = true; $('res').hidden = true; if (arena) { disposeArena(); if (tag) { player.remove(tag); tag = null; } } beginExam(l, m); });
 $('resBack').addEventListener('click', exitExam);
 function exitExam() {
   const lab = EX.lab; EX.tk++; $('res').hidden = true; $('qbox').hidden = true;
   fade(() => {
-    EX.on = false; EX.freeze = false; EX.fin = false; EX.rk = ''; Object.assign(BOUNDS, BOUNDS0);
+    EX.on = false; EX.freeze = false; EX.fin = false; EX.rk = ''; EX.gate = ''; $('cdOv').hidden = true; document.body.classList.remove('gate'); Object.assign(BOUNDS, BOUNDS0);
     if (tag) { player.remove(tag); tag = null; }
     disposeArena();
     rig.rotation.set(0, 0, 0); P.armL.rotation.x = P.armR.rotation.x = 0;
@@ -2668,7 +2794,7 @@ function exFrame(dt) {
   if (EX.cd > 0) EX.cd -= dt;
   if (EX.hold) {   // ujian room: semua siswa menunggu hitung mundur bersama
     const sc = Math.ceil(EX.cd);
-    if (EX.cd > 0) { if (sc !== EX.cs) { EX.cs = sc; $('qMsg').textContent = '⏳ Mulai dalam ' + sc + ' detik…'; } }
+    if (EX.cd > 0) { if (sc !== EX.cs) { EX.cs = sc; $('qMsg').textContent = EX.gate === 'wait' ? '⏳ Menunggu guru menekan Mulai…' : '⏳ Mulai dalam ' + sc + ' detik…'; } }
     else { EX.hold = false; if (!EX.jump && !EX.fin) EX.freeze = false; $('qMsg').textContent = HINT[EX.mode] || ''; speak('Mulai!'); }
   }
   if (EX.jump) {   // lompatan Lompat Pulau
@@ -2695,6 +2821,7 @@ function exFrame(dt) {
     botsLinear(dt);
   }
   if (zona) zonaBots(dt);
+  if (EX.pod) podFrame(dt);
   for (const a of EX.anim) {   // balok jembatan / anak tangga
     a.t += dt; if (a.t < 0) continue;
     const s = Math.min(1, a.t / 0.3); a.m.scale.y = Math.max(0.01, s * a.h);
@@ -2710,6 +2837,7 @@ function exFrame(dt) {
   if (!EX.jump) {
     let y = EX.mode === 'menara' ? gy(pos.z) : 0;
     if (EX.hop > 0) { EX.hop -= dt; y += Math.abs(Math.sin(t * 8)) * 0.85 * Math.min(1, EX.hop); P.armL.rotation.x = P.armR.rotation.x = -2.7; }
+    if (EX.pod && EX.pod.me) { y = EX.pod.my + (REDUCED ? 0 : Math.abs(Math.sin(t * 6)) * 0.16); P.armL.rotation.x = P.armR.rotation.x = -2.7; }
     pos.y = y;
   }
   if (EX.slip > 0) { EX.slip -= dt; rig.rotation.x = -1.25 * Math.sin(Math.PI * Math.max(0, 1 - EX.slip)); P.legL.rotation.x = Math.sin(t * 18) * 0.9; P.legR.rotation.x = -P.legL.rotation.x; if (EX.slip <= 0) rig.rotation.x = 0; }
@@ -3119,11 +3247,19 @@ function camUpdate(dt, zoom) {
    ===================================================================== */
 const TEACHER_HASH = '3df705f584e75d039e41ad88b5910115ed5990ea8cd6cfc0b0dc2eb559de5577';   // SHA-256 dari kode rahasia guru (bukan kode aslinya)
 const FB = { p: null, D: null, db: null, uid: '', ok: false, err: '' };
-const ACC = { u: '', role: 'student', avatar: '', cloud: false, wins: 0 };
+const ACC = { u: '', role: 'student', avatar: '', cloud: false, wins: 0, pts: 0 };
 /* jumlah Juara 1 per akun: tersimpan di perangkat dan (online) di users/<nama>/pub/wins */
 const WINS_KEY = 'asesmen3d.wins.v1';
 function winsLocal(u) { try { const m = JSON.parse(localStorage.getItem(WINS_KEY) || '{}'); return Math.max(0, Number(m[u]) | 0); } catch (e) { return 0; } }
 function winsStore(u, n) { try { const m = JSON.parse(localStorage.getItem(WINS_KEY) || '{}'); m[u] = n; localStorage.setItem(WINS_KEY, JSON.stringify(m)); } catch (e) { /* abaikan */ } }
+/* total poin per akun: perangkat + (online) users/<nama>/pub/pts */
+const PTS_KEY = 'asesmen3d.pts.v1';
+function ptsLocal(u) { try { const m = JSON.parse(localStorage.getItem(PTS_KEY) || '{}'); return Math.max(0, Number(m[u]) | 0); } catch (e) { return 0; } }
+function ptsStore(u, n) { try { const m = JSON.parse(localStorage.getItem(PTS_KEY) || '{}'); m[u] = n; localStorage.setItem(PTS_KEY, JSON.stringify(m)); } catch (e) { /* abaikan */ } }
+function ptsSync(u, cp) {
+  const c = Math.max(0, Number(cp) | 0), n = Math.max(c, ptsLocal(u)); ACC.pts = n; ptsStore(u, n);
+  if (n > c && FB.ok) FB.D.set(FB.D.ref(FB.db, 'users/' + u + '/pub/pts'), n).catch(() => {});
+}
 function winsSync(u, cw) {   // gabung nilai server dan perangkat, ambil yang terbesar
   const c = Math.max(0, Number(cw) | 0), n = Math.max(c, winsLocal(u)); ACC.wins = n; winsStore(u, n);
   if (n > c && FB.ok) FB.D.set(FB.D.ref(FB.db, 'users/' + u + '/pub/wins'), n).catch(() => {});
@@ -3187,7 +3323,7 @@ async function authRegister(u, pin, role, code) {
     try { await D.set(D.ref(db, 'users/' + u), rec); await openSession(u, ph, role); } catch (e) { return { err: 'Pendaftaran ditolak server. Periksa aturan database.' }; }
   } else if (lsUsers()[u]) return { err: 'Username sudah dipakai di perangkat ini.' };
   const us = lsUsers(); us[u] = { salt, ph, role, avatar: '' }; lsSaveUsers(us);
-  Object.assign(ACC, { u, role, avatar: '', cloud, wins: 0 }); winsStore(u, 0);
+  Object.assign(ACC, { u, role, avatar: '', cloud, wins: 0, pts: 0 }); winsStore(u, 0); ptsStore(u, 0);
   return { ok: true };
 }
 async function authLogin(u, pin) {
@@ -3199,13 +3335,13 @@ async function authLogin(u, pin) {
     const pub = snap.val(), ph = await pinHash(pub.salt, pin, u);
     try { await openSession(u, ph, pub.role); } catch (e) { return { err: 'PIN salah.' }; }       // rules menolak bila hash PIN tidak cocok
     const us = lsUsers(); us[u] = { salt: pub.salt, ph, role: pub.role, avatar: pub.avatar || '' }; lsSaveUsers(us);
-    Object.assign(ACC, { u, role: pub.role, avatar: pub.avatar || '', cloud: true }); winsSync(u, pub.wins);
+    Object.assign(ACC, { u, role: pub.role, avatar: pub.avatar || '', cloud: true }); winsSync(u, pub.wins); ptsSync(u, pub.pts);
     return { ok: true };
   }
   const rec = lsUsers()[u];
   if (!rec) return { err: 'Akun tidak ditemukan di perangkat ini.' };
   if ((await pinHash(rec.salt, pin, u)) !== rec.ph) return { err: 'PIN salah.' };
-  Object.assign(ACC, { u, role: rec.role, avatar: rec.avatar || '', cloud: false, wins: winsLocal(u) });
+  Object.assign(ACC, { u, role: rec.role, avatar: rec.avatar || '', cloud: false, wins: winsLocal(u), pts: ptsLocal(u) });
   return { ok: true };
 }
 function acctSaveAvatar(code) {
@@ -3295,20 +3431,29 @@ async function roomCreate(lab, mode, n, practice, ktext) {
 }
 async function roomSend() {
   if (!MP.ar) return { err: 'Buat room dulu.' };
-  const startAt = mpNow() + 25000;
+  const startAt = 0;   // siswa menunggu di arena sampai guru menekan Mulai
   if (MP.on) await FB.D.update(FB.D.ref(FB.db, 'activeRoom'), { sent: FB.D.serverTimestamp(), startAt });
   else { Object.assign(MP.ar, { sent: Date.now(), startAt }); try { localStorage.setItem(LSROOM, JSON.stringify(MP.ar)); } catch (e) { /* abaikan */ } }
+  return { ok: true };
+}
+async function roomStart(secs) {   // guru menekan Mulai: semua siswa menghitung mundur ke waktu server yang sama
+  const ar = MP.ar;
+  if (!ar) return { err: 'Buat room dulu.' };
+  if (!ar.sent) return { err: 'Kirim kode room dulu.' };
+  const startAt = secs > 0 ? mpNow() + secs * 1000 : 0;
+  if (MP.on) await FB.D.update(FB.D.ref(FB.db, 'activeRoom'), { startAt });
+  else { ar.startAt = startAt; try { localStorage.setItem(LSROOM, JSON.stringify(ar)); } catch (e) { /* abaikan */ } }
   return { ok: true };
 }
 async function roomClose() {
   if (MP.on) await FB.D.remove(FB.D.ref(FB.db, 'activeRoom')); else { try { localStorage.removeItem(LSROOM); } catch (e) { /* abaikan */ } }
   MP.ar = null; MP.code = '';
 }
-function roomPopOpen() {
+function roomPopOpen() {   // pengumuman kode room
   if (!started || EX.on || CUST.on) { MP.pending = true; return; }
   const ar = MP.ar; if (!ar) return;
   $('rpErr').textContent = ''; $('rpCode').value = ''; $('rpHint').hidden = !ar.hint; $('roomPop').hidden = false;
-  speak('Ujian dimulai! Masukkan kode room dari guru.'); $('rpCode').focus();
+  speak('Guru mengirim kode room. Masukkan kodenya, lalu tunggu guru menekan Mulai.'); $('rpCode').focus();
 }
 $('rpCode').addEventListener('input', () => { $('rpCode').value = $('rpCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); });
 $('rpCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('rpGo').click(); });
@@ -3397,6 +3542,13 @@ function supRefresh() {
   const ar = MP.ar;
   $('supRoomInfo').textContent = ar ? 'Room aktif: ' + supCap(ar.mode) + ' · ' + (LAB_NAME[ar.lab] || 'Lab ' + ar.lab) + ' · ' + ar.n + ' soal' + (ar.sent ? ' · kode sudah dikirim ✔' : ' · kode belum dikirim') : 'Belum ada room aktif.';
   $('supCode').hidden = !ar; $('supCodeVal').textContent = MP.code || '•••••';
+  supGoRefresh();
+}
+function supGoRefresh() {   // status tombol Mulai + jumlah siswa yang sudah menunggu di arena
+  const ar = MP.ar, sa = ar ? Number(ar.startAt) || 0 : 0, left = (sa - mpNow()) / 1000;
+  const n = mpAlive().filter((a) => a.k !== 1 && a.r).length;
+  $('supGo').disabled = !ar || !ar.sent || sa > 0; $('supCancel').hidden = !(ar && left > 0);
+  $('supWait').textContent = !ar ? '' : !ar.sent ? 'Kirim kode room dulu, lalu tekan Mulai.' : left > 0 ? '⏳ Hitung mundur ' + Math.ceil(left) + ' detik · ' + n + ' siswa di arena' : sa > 0 ? '✅ Ujian sudah dimulai · ' + n + ' siswa di arena (kirim kode lagi untuk membuat sesi baru)' : '🕒 Menunggu tombol Mulai · ' + n + ' siswa sudah masuk arena';
 }
 function supOpen(on) {
   $('sup').hidden = !on; document.body.classList.toggle('supopen', on);
@@ -3404,7 +3556,7 @@ function supOpen(on) {
 }
 function supStart() {               // dipanggil beginGame() saat masuk taman
   if (ACC.role !== 'admin') return;
-  $('btnSup').hidden = false; supOpen(true); $('supGuru').setAttribute('aria-pressed', 'true');
+  $('btnSup').hidden = false; supOpen(true); setInterval(supGoRefresh, 500); $('supGuru').setAttribute('aria-pressed', 'true');
   speak('Panel pengawas siap. Kamu masuk sebagai guru.');
 }
 $('btnSup').addEventListener('click', () => supOpen($('sup').hidden));
@@ -3424,7 +3576,15 @@ $('supMake').addEventListener('click', async () => {
   supRefresh();
 });
 $('supSend').addEventListener('click', async () => {
-  try { const r = await roomSend(); $('supMsg').textContent = r.err || '📢 Kode room dikirim ke semua siswa di Taman. Ujian mulai 25 detik lagi.'; speak('Kode room dikirim ke semua siswa.'); } catch (e) { $('supMsg').textContent = 'Gagal mengirim kode.'; }
+  try { const r = await roomSend(); $('supMsg').textContent = r.err || '📢 Kode room dikirim ke semua siswa di Taman. Siswa yang sudah masuk akan menunggu. Tekan ▶️ Mulai Ujian untuk hitung mundur serentak.'; speak('Kode room dikirim. Tekan Mulai bila siswa sudah masuk.'); } catch (e) { $('supMsg').textContent = 'Gagal mengirim kode.'; }
+  supRefresh();
+});
+$('supGo').addEventListener('click', async () => {
+  try { const r = await roomStart(Number($('supCd').value) || 10); $('supMsg').textContent = r.err || '▶️ Hitung mundur ' + $('supCd').value + ' detik dimulai. Semua siswa di arena mulai bersama.'; if (!r.err) speak('Hitung mundur dimulai.'); } catch (e) { console.warn(e); $('supMsg').textContent = 'Gagal memulai (cek aturan database).'; }
+  supRefresh();
+});
+$('supCancel').addEventListener('click', async () => {
+  try { const r = await roomStart(0); $('supMsg').textContent = r.err || '↩️ Hitung mundur dibatalkan. Siswa kembali menunggu.'; } catch (e) { $('supMsg').textContent = 'Gagal membatalkan.'; }
   supRefresh();
 });
 $('supCloseRoom').addEventListener('click', async () => { try { await roomClose(); $('supMsg').textContent = 'Room ditutup.'; } catch (e) { $('supMsg').textContent = 'Gagal menutup room.'; } supRefresh(); });
@@ -3467,11 +3627,21 @@ function winCheck(rank) {   // Juara 1 di mode balapan (bukan Ujian Tenang) deng
   WINMSG = n < WIN_NEED ? '🏆 Juara 1 ke-' + n + ' dari ' + WIN_NEED + '! Menangkan ' + (WIN_NEED - n) + ' kali lagi untuk membuka item karakter langka.'
     : n === WIN_NEED ? '🌟 Juara 1 sebanyak ' + WIN_NEED + ' kali! Item karakter langka terbuka. Tekan tombol karakter untuk memakainya.' : '';
 }
+/* Poin: (jumlah peserta - peringkat) x 10. Juara 1 paling banyak, peringkat terakhir 0. Tanpa lawan atau Ujian Tenang = 0 */
+let PTS = { add: 0, tot: 0, P: 0 };
+function ptsAward(rank) {
+  const P = EX.bots.length + mpCount() + 1, add = EX.mode === 'tenang' || P < 2 || !rank ? 0 : Math.max(0, (P - rank) * 10);
+  ACC.pts += add; ptsStore(ACC.u, ACC.pts);
+  if (add && ACC.cloud && FB.ok) FB.D.set(FB.D.ref(FB.db, 'users/' + ACC.u + '/pub/pts'), ACC.pts).catch(() => {});
+  PTS = { add, tot: ACC.pts, P };
+  return add;
+}
 function rkSave(rank) {   // dipanggil otomatis saat ujian selesai
+  const pts = ptsAward(rank);
   const N = EX.qs.length, lab = LABS[EX.lab - 1], kz = EX.mode === 'ketik' && EX.kt, sc = exScore();
   const a = rkLoad();
   a.push({ t: Date.now(), n: MP.name || 'Siswa', room: MP.room || '-', lab: EX.lab, labName: lab ? lab.title : '-', mode: EX.mode,
-    ok: kz ? EX.kt.ok : EX.ok1, N: kz ? EX.kt.keys : N, wrong: kz ? EX.kt.keys - EX.kt.ok : EX.wrong, score: sc });
+    ok: kz ? EX.kt.ok : EX.ok1, N: kz ? EX.kt.keys : N, wrong: kz ? EX.kt.keys - EX.kt.ok : EX.wrong, score: sc, pts });
   rkStore(a);
   sbPost(sc);
   winCheck(rank);
@@ -3648,6 +3818,7 @@ function update(dt) {
   }
   if (marker.visible) { const k = 1 + Math.sin(t * 6) * 0.15; marker.scale.set(k, k, k); }
 
+  gateTick();
   exFrame(dt);
   mpFrame(dt);
   emoFrame(dt);

@@ -14,6 +14,9 @@
           "salt": {
             ".validate": "newData.isString() && newData.val().length >= 8 && newData.val().length <= 32"
           },
+          "pts": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999999 && (!data.exists() || newData.val() >= data.val())"
+          },
           "wins": {
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && (!data.exists() || newData.val() >= data.val())"
           },
