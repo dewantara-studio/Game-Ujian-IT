@@ -61,4 +61,18 @@ Detail lain: buka DevTools, tab Console. Cari `Firebase tidak tersedia:`.
 - **Lomba Ketik (mode 7).** Siswa mengetik kalimat. Huruf biru = benar, merah = salah. Karakter maju ke finish sesuai progres. Nilai = akurasi ketikan (0-100). Guru bisa menempel teks sendiri (1 kalimat per baris) saat membuat room.
 - Kata "Kampus" diganti "Sekolah".
 
+- **Kustomisasi karakter diperluas** (6 tab: Tubuh, Rambut, Baju, Celana, Sepatu, Tas).
+  - Rambut: 10 model (Cepak, Panjang Terurai, Kuncir Kuda baru) dan 10 warna.
+  - Topi/aksesori kepala: baseball, kupluk, ikat kepala, peci, headphone. Tidak dipakai bersama hijab.
+  - Kacamata: 6 model. Baju: 8 model. Aksesori leher/dada: dasi, syal, tali ID card, medali.
+  - Celana/rok: 7 model. Sepatu: 8 model dan 10 warna sepatu. Tas: 6 model.
+- **Item langka ⭐ (terkunci 🔒).** Terbuka setelah akun meraih **Juara 1 sebanyak 3 kali**. Isi item langka:
+  - Kulit Perak dan Emas, rambut Spike Neon dan Mohawk Api, warna rambut Biru dan Pink Neon.
+  - Mahkota Emas, Topi Toga Juara, Visor Cyber, Jaket Juara Emas, Celana Neon Cyber.
+  - Sepatu Roket, warna sepatu Emas dan Cyan Neon, Jetpack Roket, Jubah Juara, warna Emas Juara.
+  - Juara 1 dihitung di mode balapan (bukan Ujian Tenang) dan hanya bila ada minimal satu lawan. Progres tampil di layar karakter dan di layar hasil.
+  - Hitungan tersimpan per akun: di perangkat dan (online) di `users/<nama>/pub/wins`. Rules hanya mengizinkan angka naik.
+  - Batasan: pengecekan di sisi klien. Murid yang paham DevTools bisa menembusnya. Untuk kosmetik ini dianggap cukup.
+- Kode tampilan karakter kini 16 digit. Kode lama 13 digit tetap terbaca.
+
 **Wajib:** tempel ulang `database.rules.json` ke tab Rules Realtime Database lalu Publish. Tanpa ini papan nilai online dan room Lomba Ketik ditolak (`PERMISSION_DENIED`).

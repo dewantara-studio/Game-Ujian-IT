@@ -14,8 +14,11 @@
           "salt": {
             ".validate": "newData.isString() && newData.val().length >= 8 && newData.val().length <= 32"
           },
+          "wins": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && (!data.exists() || newData.val() >= data.val())"
+          },
           "avatar": {
-            ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^[0-9]{11,13}$/))"
+            ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^[0-9]{11,20}$/))"
           },
           "$other": {
             ".validate": false
@@ -154,7 +157,7 @@
               ".validate": "newData.isBoolean()"
             },
             "l": {
-              ".validate": "newData.isString() && newData.val().matches(/^[0-9]{11,13}$/)"
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9]{11,20}$/)"
             },
             "e": {
               ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
