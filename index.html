@@ -85,6 +85,8 @@
 
   /* ---------- Taman, mode ujian, soal, admin ---------- */
   #labs .l4{border-left-color:#be185d}
+  #labs .l6{border-left-color:#7c3aed}
+  @media (max-height:640px){#labs button{min-height:46px}}
   .dlg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,94vw);max-height:88vh;overflow:auto;
     background:var(--panel);border:5px solid var(--line);border-radius:26px;padding:18px 20px;box-shadow:0 18px 50px rgba(0,0,0,.4);z-index:7}
   .dlg h2{margin:0 0 10px;font-size:clamp(20px,4vw,28px);line-height:1.2}
@@ -168,6 +170,8 @@
   #dock #labs{position:absolute;right:0;bottom:calc(100% + 10px);left:auto;top:auto;width:min(300px,86vw);gap:8px}
   #dock #labs button{min-height:54px;padding:6px 12px;border-left-width:12px}
   #labs .l4{border-left-color:#be185d}
+  #labs .l6{border-left-color:#7c3aed}
+  @media (max-height:640px){#labs button{min-height:46px}}
   #emoMenu{position:absolute;right:0;bottom:calc(100% + 10px);display:grid;grid-template-columns:repeat(3,78px);gap:8px;padding:10px;background:var(--panel);border:4px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
   #emoMenu button{min-height:68px;border-radius:14px;border:3px solid var(--line);background:#fff;color:var(--ink);display:grid;place-items:center;gap:0;padding:4px;line-height:1.1}
   #emoMenu button span{font-size:28px}#emoMenu button small{font-size:11px;font-weight:800}
@@ -203,6 +207,10 @@
   #resPod{font-weight:900;background:#fef3c7;color:#78350f;border:3px solid #f59e0b;border-radius:14px;padding:6px 12px}
   #resPts{font-weight:800}
   body.hc #resPod{background:#000;color:#ffe500;border-color:#ffe500}
+  #btnSit{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:7;margin:0;width:auto;padding:10px 20px}
+  #envHud{align-self:flex-start;pointer-events:none;background:rgba(11,27,51,.8);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:2px 12px;font-size:12px;font-weight:700;line-height:1.5;letter-spacing:.01em;max-width:94vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #envHud:empty{display:none}body.inexam #envHud,body.hc #envHud{display:none}
+  @media (max-width:430px){#envHud{font-size:11px;padding:1px 9px}}
   #cdOv{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);z-index:9;text-align:center;pointer-events:none;width:min(560px,92vw)}
   #cdSub{margin:0 auto;display:inline-block;font-weight:900;font-size:clamp(16px,3.4vw,24px);line-height:1.25;background:#0b1b33;color:#fff;border:4px solid #f5b800;border-radius:18px;padding:8px 18px}
   #cdSub:empty{display:none}
@@ -338,6 +346,7 @@
       <button class="ib" id="btnHelp" aria-label="Bantuan" title="Bantuan">❓</button>
     </div>
   </div>
+  <div id="envHud" role="img" aria-label="Suasana dunia"></div>
   <div id="caption" role="status" aria-live="polite"></div>
 </header>
 
@@ -349,6 +358,7 @@
     <button class="l2" data-lab="1">Lab 2 <small>Aplikasi Perkantoran &amp; Desain</small></button>
     <button class="l3" data-lab="2">Lab 3 <small>Jaringan &amp; Keamanan Digital</small></button>
     <button class="l4" data-lab="3">Taman <small>Gerbang Tantangan Lomba Kelas</small></button>
+    <button class="l6" data-lab="4">🎪 Event <small>Classmeeting · Tarik Tambang</small></button>
     <button class="l5" id="sbGo">🏆 Papan Nilai <small>Lihat daftar nilai di taman</small></button>
   </nav>
   <div id="emoMenu" role="menu" aria-label="Pilih emoticon" hidden>
@@ -412,11 +422,13 @@
     <button class="mbtn" data-mode="zona">📦 5. Zona Sortir Paket<small>Lari ke zona jawaban sebelum waktu habis</small></button>
     <button class="mbtn" data-mode="tenang">🧘 6. Ujian Tenang<small>Fokus mandiri tanpa balapan</small></button>
     <button class="mbtn" data-mode="ketik" style="grid-column:1/-1">⌨️ 7. Lomba Ketik<small>Ketik teks dengan benar, karakter maju ke finish</small></button>
+    <button class="mbtn" data-mode="tarik_tambang" style="grid-column:1/-1">🪢 8. Tarik Tambang (2 vs 2)<small>Soal hitung + dan −. Jawab benar paling cepat untuk menarik tali</small></button>
   </div>
   <button class="t" id="mCancel">← Batal</button>
 </section>
 
 <div id="calmBg" hidden></div>
+<button class="mbtn" id="btnSit" hidden aria-label="Duduk atau berdiri di bangku taman">🪑 Duduk</button>
 <div id="cdOv" role="status" aria-live="polite" hidden><p id="cdSub"></p><div id="cdNum" aria-hidden="true"></div></div>
 
 <section id="qbox" aria-label="Soal ujian" hidden>
@@ -547,8 +559,17 @@
   <p id="supFocus" class="supNote"></p>
   <section class="supBox">
     <h3>➕ Buat Room Ujian</h3>
-    <label>Lab / Map <select id="supLab"><option value="1">Lab 1 Hardware</option><option value="2">Lab 2 Aplikasi &amp; Desain</option><option value="3">Lab 3 Jaringan</option><option value="4">Taman (soal campuran)</option></select></label>
-    <label>Mode Arena <select id="supMode"><option value="lari">🏃 Lari Kilat</option><option value="jembatan">🌉 Jembatan Jatuh Bangun</option><option value="pulau">🏝️ Lompat Pulau</option><option value="menara">🪜 Menara Puncak IT</option><option value="zona">📦 Zona Sortir Paket</option><option value="tenang">🧘 Ujian Tenang</option><option value="ketik">⌨️ Lomba Ketik</option></select></label>
+    <label>Lab / Map <select id="supLab"><option value="1">Lab 1 Hardware</option><option value="2">Lab 2 Aplikasi &amp; Desain</option><option value="3">Lab 3 Jaringan</option><option value="4">Taman (soal campuran)</option><option value="5">Gedung Event · Classmeeting</option></select></label>
+    <label>Mode Arena <select id="supMode"><option value="lari">🏃 Lari Kilat</option><option value="jembatan">🌉 Jembatan Jatuh Bangun</option><option value="pulau">🏝️ Lompat Pulau</option><option value="menara">🪜 Menara Puncak IT</option><option value="zona">📦 Zona Sortir Paket</option><option value="tenang">🧘 Ujian Tenang</option><option value="ketik">⌨️ Lomba Ketik</option><option value="tarik_tambang">🪢 8. Tarik Tambang (2 vs 2)</option></select></label>
+    <div id="supTT" hidden style="border:3px solid var(--line);border-radius:14px;padding:8px 10px;margin:6px 0;background:#faf5ff">
+      <strong>🪢 Pengaturan Tarik Tambang</strong>
+      <label>Total Soal <select id="supTTN"><option value="5">5 soal</option><option value="10" selected>10 soal</option><option value="15">15 soal</option><option value="20">20 soal</option><option value="25">25 soal</option><option value="30">30 soal</option></select></label>
+      <label>Jumlah Penjumlahan (+) <input id="supTTP" type="number" min="0" max="30" value="5" inputmode="numeric" style="font:inherit;padding:6px;border:3px solid var(--line);border-radius:10px;width:100%;box-sizing:border-box"></label>
+      <label>Jumlah Pengurangan (−) <input id="supTTM" type="number" min="0" max="30" value="5" inputmode="numeric" style="font:inherit;padding:6px;border:3px solid var(--line);border-radius:10px;width:100%;box-sizing:border-box"></label>
+      <label>Tingkat Kesulitan <select id="supTTD"><option value="mudah">Mudah (angka 1–10, hasil 0–10)</option><option value="sedang" selected>Sedang (angka 1–20, hasil 0–30)</option><option value="sulit">Sulit (angka 10–99, hasil 0–150)</option></select></label>
+      <label>Batas Tarikan Menang <select id="supTTW"><option value="4">±4 langkah</option><option value="5" selected>±5 langkah</option></select></label>
+      <small>Jumlah (+) dan (−) otomatis saling menyeimbangkan sama dengan total soal. Soal dibuat sekali oleh guru agar semua tim memakai soal yang sama.</small>
+    </div>
     <label>Teks Lomba Ketik (opsional, 1 kalimat per baris) <textarea id="supText" rows="3" maxlength="2000" placeholder="Kosong = kalimat acak bawaan. Hanya dipakai bila mode Lomba Ketik." style="font:inherit;padding:8px;border:3px solid var(--line);border-radius:12px;width:100%;box-sizing:border-box"></textarea></label>
     <label>Jumlah Soal <select id="supN"><option value="5">5 soal</option><option value="10" selected>10 soal</option><option value="15">15 soal</option><option value="20">20 soal</option><option value="25">25 soal</option><option value="30">30 soal</option></select></label>
     <label class="chk"><input type="checkbox" id="supPractice"> Mode latihan (siswa boleh isi kode otomatis)</label>
@@ -630,7 +651,7 @@ const LABS = [
 ];
 
 const INTRO = 'Selamat datang di sekolah ujian vokasi I T. Gunakan tombol panah besar untuk berjalan, atau sentuh sebuah gedung untuk berjalan otomatis. ' +
-  'Ada tiga ruang ujian. Lab satu hardware. Lab dua aplikasi dan desain. Lab tiga jaringan dan keamanan. Di ujung kanan ada taman gerbang tantangan lomba kelas.';
+  'Ada tiga ruang ujian. Lab satu hardware. Lab dua aplikasi dan desain. Lab tiga jaringan dan keamanan. Di ujung kanan ada taman gerbang tantangan lomba kelas. Di sisi kiri ada Gedung Event untuk classmeeting tarik tambang.';
 
 /* =====================================================================
    RENDERER, SCENE, KAMERA
@@ -830,7 +851,7 @@ function drawSign(lab, hc) {
     const fg = hc ? '#ffe500' : '#ffffff';
     ctx.fillStyle = fg; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     ctx.font = '900 118px "Segoe UI", system-ui, Arial, sans-serif';
-    ctx.fillText('LAB ' + lab.n, 44, h / 2 + 4);
+    ctx.fillText(lab.badge === 'EVENT' ? 'EVENT' : 'LAB ' + lab.n, 44, h / 2 + 4);
     ctx.fillStyle = hc ? '#ffe500' : 'rgba(255,255,255,.7)'; ctx.fillRect(398, 40, 6, h - 80);
     ctx.fillStyle = fg;
     fitText(ctx, lab.sign[0], 590, 62, 30, 800); ctx.fillText(lab.sign[0], 428, h / 2 - 34);
@@ -950,6 +971,8 @@ function flat(geo, mat, x, y, z, receive = true) {
 /* =====================================================================
    KAMPUS ORGANIK: tata letak menyudut, tabrakan (collider), rute jalan otomatis
    ===================================================================== */
+const ENVU = { w: { value: new THREE.Vector4(1, 0, 0, 0) }, snow: { value: 0 } };   // seragam shader musim (pohon)
+const W_LAMPMATS = { glow: null, pool: null }, W_SEASONAL = { flowers: [], hedge: null }, W_TREEMAT = {};
 const LAYOUT = {
   plaza: { x: 0, z: -15, r: 8.5 },
   lab: [
@@ -957,7 +980,8 @@ const LAYOUT = {
     { x: 3, z: -43, rot: 0, W: 16, D: 9 },          // Lab 2: ujung boulevard utara
     { x: 33, z: -28, rot: -0.42, W: 14, D: 9 }      // Lab 3: berseberangan dengan Lab 1 (sekitar 24 derajat)
   ],
-  taman: { x: 53, z: -14, rot: -1.35 }              // gerbang taman menghadap barat ke plaza
+  taman: { x: 53, z: -14, rot: -1.35 },             // gerbang taman menghadap barat ke plaza
+  event: { x: -53, z: -20, rot: 1.35, W: 15, D: 9 }  // Gedung EVENT di sisi kiri, berseberangan dengan Taman, menghadap timur
 };
 LABS.forEach((d, i) => {
   const L = LAYOUT.lab[i], off = L.D / 2 + 3.4;
@@ -971,6 +995,14 @@ LABS.forEach((d, i) => {
     topics: ['Lomba kelas bersama teman-temanmu', 'Soal campuran dari ketiga Lab', 'Pilih mode: Lari Kilat, Jembatan, atau Tenang'],
     say: 'Taman gerbang tantangan lomba kelas. Soalnya campuran dari ketiga lab. Ayo tantang teman-temanmu!' });
 }
+{
+  const E = LAYOUT.event, off = E.D / 2 + 3.4;
+  LABS.push({ n: 5, x: E.x, z: E.z, rot: E.rot, ax: E.x + Math.sin(E.rot) * off, az: E.z + Math.cos(E.rot) * off, face: E.rot + Math.PI,
+    accent: '#7c3aed', accentHex: 0x7c3aed, badge: 'EVENT', wall: '#cbb8ee', sign: ['GEDUNG EVENT', 'CLASSMEETING'],
+    title: 'Gedung Event · Classmeeting',
+    topics: ['Lomba Tarik Tambang 2 lawan 2', 'Soal hitung penjumlahan dan pengurangan', 'Kerja sama tim: jawab benar paling cepat menarik tali'],
+    say: 'Gedung Event, tempat classmeeting. Ada lomba tarik tambang dua lawan dua. Jawab soal hitung dengan benar paling cepat untuk menarik tali timmu.' });
+}
 const TAMAN_X = LAYOUT.taman.x;
 
 
@@ -980,11 +1012,14 @@ const LAB_FOOT = [
   [[-8, 8, -4.5, 4.5], [-14.1, -8.7, -4.5, 8.9], [10.9, 16.3, -4.3, 3.1], [8, 10.9, -1, 1], [-7.6, 2.9, 4.5, 7.4]],
   [[-7, 7, -4.5, 4.5], [7.3, 11.9, -4.4, 2.0], [-13, -7.4, -4.2, 2.6], [-3.9, 3.9, 4.5, 7.0], [-13, -7.4, 2.6, 5.9]]
 ];
+const LAB_FOOT_EV = [[-7.5, 7.5, -4.5, 4.5], [-13.7, -8.7, -4.2, 3.2], [8.7, 13.7, -4.2, 3.2], [-7.6, 2.9, 4.5, 7.4]];
 function footprintHit(x, z, pad) {
   for (let i = 0; i < 3; i++) {
     const L = LAYOUT.lab[i], dx = x - L.x, dz = z - L.z, lx = dx * Math.cos(L.rot) - dz * Math.sin(L.rot), lz = dx * Math.sin(L.rot) + dz * Math.cos(L.rot);
     for (const r of LAB_FOOT[i]) if (lx > r[0] - pad && lx < r[1] + pad && lz > r[2] - pad && lz < r[3] + pad) return true;
   }
+  { const E = LAYOUT.event, dx = x - E.x, dz = z - E.z, lx = dx * Math.cos(E.rot) - dz * Math.sin(E.rot), lz = dx * Math.sin(E.rot) + dz * Math.cos(E.rot);
+    for (const r of LAB_FOOT_EV) if (lx > r[0] - pad && lx < r[1] + pad && lz > r[2] - pad && lz < r[3] + pad) return true; }
   { const mx = x + 8.2, mz = z + 4.2, c = Math.cos(0.38), s = Math.sin(0.38), lx2 = mx * c - mz * s, lz2 = mx * s + mz * c; if (Math.abs(lx2) < 4.2 + pad && Math.abs(lz2) < 1.5 + pad) return true; }
   if (Math.hypot(x + 14, z + 6.5) < 4.8 + pad || Math.hypot(x - 14, z + 6.5) < 4.8 + pad || Math.hypot(x - 6.8, z + 4.4) < 2.2 + pad) return true;
   const T = LAYOUT.taman, tx = x - T.x, tz = z - T.z, ltx = tx * Math.cos(T.rot) - tz * Math.sin(T.rot), ltz = tx * Math.sin(T.rot) + tz * Math.cos(T.rot);
@@ -1267,6 +1302,7 @@ const PATHS = [
   { id: 'l2', w: 2.8, guide: true, ctrl: [[PLZ.x, PLZ.z - PLZ.r], [-1.8, -26.5], [1.6, -28.6], apf(LABS[1], 4.2), [LABS[1].ax, LABS[1].az]] },
   { id: 'l3', w: 2.8, guide: true, ctrl: [[PLZ.x + PLZ.r, PLZ.z], [15, -14.3], [21.5, -15.6], apf(LABS[2], 4.2), [LABS[2].ax, LABS[2].az]] },
   { id: 't4', w: 2.8, guide: false, ctrl: [[15, -14.3], [24, -10.8], [34, -9.6], apf(LABS[3], 4.5), [LABS[3].ax, LABS[3].az]] },
+  { id: 'ev', w: 2.8, guide: true, ctrl: [[-20.5, -15.2], [-26, -11.6], [-34, -11.2], [-40, -13.4], apf(LABS[4], 4.2), [LABS[4].ax, LABS[4].az]] },
   { id: 'g1', w: 2.2, guide: false, ctrl: [[-2.5, -8], [-8, -10], [-14, -12], [-14.5, -14.2]] },
   { id: 'g2', w: 2.2, guide: false, ctrl: [[2.5, -8], [8, -10], [14, -12], [15, -14.3]] },
   { id: 'g3', w: 2.2, guide: false, ctrl: [[-20.5, -15.2], [-24, -22], [-22, -30], [-18, -35]] },
@@ -1350,6 +1386,7 @@ function drawCampusMap(ctx, w, h) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const bl = (x, z, ww, dd, rot, col, txt) => { ctx.save(); ctx.translate(wx(x), wz(z)); ctx.rotate(-rot); ctx.fillStyle = col; ctx.fillRect(-ww * sx / 2, -dd * sx / 2, ww * sx, dd * sx); ctx.fillStyle = '#fff'; ctx.font = '900 ' + (sx * 3.2) + 'px Arial'; ctx.fillText(txt, 0, 0); ctx.restore(); };
   LAYOUT.lab.forEach((L, i) => bl(L.x, L.z, L.W, L.D, L.rot, LABS[i].accent, 'LAB ' + (i + 1)));
+  bl(LAYOUT.event.x, LAYOUT.event.z, 15, 9, LAYOUT.event.rot, '#7c3aed', 'EVENT');
   bl(LAYOUT.taman.x, LAYOUT.taman.z, 12, 6, LAYOUT.taman.rot + Math.PI / 2, '#be185d', 'TAMAN');
   ctx.fillStyle = '#12304f'; ctx.font = '900 ' + (sx * 3) + 'px Arial'; ctx.fillText('JALAN RAYA', wx(-40), wz(6)); ctx.fillText('GERBANG', wx(0), wz(0.8));
   ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(wx(6.8), wz(-4.2), sx * 1.4, 0, TAU); ctx.fill(); ctx.fillStyle = '#111'; ctx.font = '900 ' + (sx * 2.6) + 'px Arial'; ctx.fillText('ANDA DI SINI', wx(14), wz(-4.2));
@@ -1405,7 +1442,7 @@ const W_BENCH = [], W_LAMP = [], W_TREE_SPOTS = [];
   const lp = new THREE.InstancedMesh(lpG, vcMat(0.45, 0.6), W_LAMP.length), lg = new THREE.InstancedMesh(lgG, new THREE.MeshBasicMaterial({ color: 0xffd79a }), W_LAMP.length);
   const pool = new THREE.InstancedMesh(new THREE.PlaneGeometry(5.2, 5.2), new THREE.MeshBasicMaterial({ map: glowTex, color: 0xffcf8a, transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending }), W_LAMP.length), pm4 = new THREE.Matrix4(), pq = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
   W_LAMP.forEach((l, i) => { m4.makeTranslation(l[0], 0, l[1]); lp.setMatrixAt(i, m4); lg.setMatrixAt(i, m4); pm4.compose(new THREE.Vector3(l[0], 0.1, l[1]), pq, one); pool.setMatrixAt(i, pm4); addCircle(l[0], l[1], 0.2); });
-  lp.castShadow = true; scene.add(lp, lg, pool);
+  lp.castShadow = true; scene.add(lp, lg, pool); W_LAMPMATS.glow = lg.material; W_LAMPMATS.pool = pool.material;
   // tempat sampah pilah (organik hijau, anorganik kuning, B3 merah, kertas biru)
   const ba = []; bGeo(ba, new THREE.CylinderGeometry(0.26, 0.21, 0.8, 12), 0, 0.4, 0, { col: 0xffffff }); bGeo(ba, new THREE.CylinderGeometry(0.29, 0.29, 0.08, 12), 0, 0.84, 0, { col: 0x4a4f56 }); bBox(ba, 0.24, 0.04, 0.1, 0, 0.89, 0.12, { col: 0x111111 });
   const binG = mergeGeometries(ba, false), cols = [0x2e9e4f, 0xf2c230, 0xd9362b, 0x2f6fd0], spots = [];
@@ -1429,17 +1466,40 @@ const W_BENCH = [], W_LAMP = [], W_TREE_SPOTS = [];
   lawn.forEach((l) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(l[3], l[3], 0.06, 28), std(0x62a84a, 1)); m.position.set(l[0], l[1], l[2]); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m); });
   const f = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 7, 5), std(0xffffff, 0.6), fl.length), m4 = new THREE.Matrix4(), c = new THREE.Color();
   fl.forEach((p, i) => { m4.makeTranslation(p[0], p[1], p[2]); f.setMatrixAt(i, m4); c.setHSL((p[3][0] + fr() * 0.35) % 1, p[3][1], p[3][2]); f.setColorAt(i, c); });
-  f.castShadow = false; scene.add(f);
+  f.castShadow = false; scene.add(f); W_SEASONAL.flowers.push({ im: f, n: fl.length });
   const hh = [], hg = new THREE.SphereGeometry(0.66, 8, 6);
   for (const sx of [-3.7, 3.7]) for (let z = -1.5; z > -6.3; z -= 1.0) hh.push([sx, z]);
   const hm = new THREE.InstancedMesh(hg, std(0x3f8f45, 0.95, 0, { flatShading: true }), hh.length);
   hh.forEach((p, i) => { m4.compose(new THREE.Vector3(p[0], 0.5, p[1]), new THREE.Quaternion(), new THREE.Vector3(1, 0.85, 1)); hm.setMatrixAt(i, m4); });
-  hm.castShadow = true; scene.add(hm);
+  hm.castShadow = true; scene.add(hm); W_SEASONAL.hedge = hm.material;
 }
 
 /* =====================================================================
    VEGETASI: pohon rindang bercabang, pohon bulat, palem, cemara hias (semua instance)
    ===================================================================== */
+function seasonMat(decid) {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, vertexColors: true, flatShading: true });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uSW = ENVU.w; sh.uniforms.uSnow = ENVU.snow; sh.uniforms.uDec = { value: decid ? 1 : 0 };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vSeed;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\n vSeed = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);\n#else\n vSeed = 0.5;\n#endif');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSeed;\nuniform vec4 uSW;\nuniform float uSnow;\nuniform float uDec;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        float gr = clamp((diffuseColor.g - max(diffuseColor.r, diffuseColor.b)) * 5.0, 0.0, 1.0);
+        float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+        vec3 spr = diffuseColor.rgb * vec3(1.05, 1.12, 0.95) + vec3(0.02, 0.04, 0.0);
+        vec3 sum = diffuseColor.rgb * vec3(0.8, 0.95, 0.78);
+        vec3 aut0 = mix(mix(vec3(0.95, 0.55, 0.12), vec3(0.74, 0.2, 0.07), step(0.5, vSeed)), vec3(0.95, 0.78, 0.2), step(0.8, vSeed)) * (0.5 + lum * 2.2);
+        vec3 aut = mix(diffuseColor.rgb, aut0, uDec);
+        vec3 win = mix(diffuseColor.rgb * vec3(0.8, 0.9, 1.0), vec3(0.88, 0.94, 1.0) * (0.6 + lum), (0.35 + 0.5 * uSnow) * mix(0.55, 1.0, uDec));
+        vec3 tint = spr * uSW.x + sum * uSW.y + aut * uSW.z + win * uSW.w;
+        diffuseColor.rgb = mix(diffuseColor.rgb, tint, gr);
+      }`);
+  };
+  m.customProgramCacheKey = () => 'seas' + (decid ? 1 : 0);
+  return m;
+}
 function treeGeo(kind) {
   const a = [];
   if (kind === 0 || kind === 1) {
@@ -1474,6 +1534,7 @@ function campusFree(x, z, pad) {
   if (Math.hypot(x - PLZ.x, z - PLZ.z) < PLZ.r + 3.5 + pad) return false;
   for (const L of LAYOUT.lab) { const dx = x - L.x, dz = z - L.z, lx = dx * Math.cos(L.rot) - dz * Math.sin(L.rot), lz = dx * Math.sin(L.rot) + dz * Math.cos(L.rot); if (Math.abs(lx) < L.W / 2 + 12 + pad && lz > -L.D / 2 - 8 - pad && lz < L.D / 2 + 9 + pad) return false; }
   if (Math.hypot(x - LAYOUT.taman.x, z - LAYOUT.taman.z) < 16 + pad) return false;
+  { const E = LAYOUT.event, dx = x - E.x, dz = z - E.z, lx = dx * Math.cos(E.rot) - dz * Math.sin(E.rot), lz = dx * Math.sin(E.rot) + dz * Math.cos(E.rot); if (Math.abs(lx) < E.W / 2 + 12 + pad && lz > -E.D / 2 - 8 - pad && lz < E.D / 2 + 9 + pad) return false; }
   for (const g of [[-14, -6.5], [14, -6.5], [-8.2, -4.2], [6.8, -4.4]]) if (Math.hypot(x - g[0], z - g[1]) < 6 + pad) return false;
   if (Math.abs(x) < 5.6 && z > -9 - pad) return false;
   return true;
@@ -1495,10 +1556,10 @@ function campusFree(x, z, pad) {
     if (z > 12 && Math.abs(x) < 64) continue;
     place(vr() < 0.5 ? 0 : vr() < 0.6 ? 1 : 3, x, z, 1.1 + vr() * 0.8, 0);
   }
-  const mat = std(0xffffff, 0.9, 0, { vertexColors: true, flatShading: true }), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
+  const matD = seasonMat(true), matE = seasonMat(false); W_TREEMAT.D = matD; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
   kinds.forEach((list, k) => {
     if (!list.length) return;
-    const im = new THREE.InstancedMesh(treeGeo(k), mat, list.length);
+    const im = new THREE.InstancedMesh(treeGeo(k), k <= 1 ? matD : matE, list.length);
     list.forEach((t3, i) => { q.setFromAxisAngle(up, t3[3]); m4.compose(new THREE.Vector3(t3[0], 0, t3[1]), q, new THREE.Vector3(t3[2], t3[2], t3[2])); im.setMatrixAt(i, m4); c.setRGB(t3[4], t3[4], t3[4] * 0.98); im.setColorAt(i, c); });
     im.castShadow = true; im.receiveShadow = false; im.frustumCulled = false; scene.add(im);
   });
@@ -1554,6 +1615,8 @@ const W_GLASS = std(0x7fa7c4, 0.04, 0.2, { transparent: true, opacity: 0.5, envM
 const W_VPAINT = std(0xffffff, 0.3, 0.55, { vertexColors: true, envMapIntensity: 1.2 });
 const W_VLIGHT = new THREE.MeshBasicMaterial({ vertexColors: true });
 const W_BUSDECAL = new THREE.MeshBasicMaterial({ map: canvasTex(256, 64, drawBusDecal), transparent: true });
+const W_BEAMMAT = new THREE.MeshBasicMaterial({ map: glowTex, color: 0xfff0c0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+const W_TAILMAT = new THREE.MeshBasicMaterial({ map: glowTex, color: 0xff3030, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
 function wheelGeo(r, w) {
   const a = [];
   bGeo(a, new THREE.CylinderGeometry(r, r, w, 16), 0, 0, 0, { col: 0x16181b, rz: Math.PI / 2 });
@@ -1596,6 +1659,8 @@ function buildVehicle(kind, color) {
   [pm, gm, lm].forEach((m) => { if (m) { m.updateMatrix(); g.add(m); } });
   const wg = wheelGeo(wr, ww);
   for (const z of wz) for (const sx of [-1, 1]) { const w = new THREE.Mesh(wg, W_VLIGHT); w.material = W_WHEEL; w.position.set(sx * wx, wr, z); w.castShadow = true; g.add(w); wheels.push(w); }
+  const hb = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 6), W_BEAMMAT); hb.rotation.x = -Math.PI / 2; hb.position.set(0, 0.07, L / 2 + 3.2); g.add(hb);
+  const tb = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.6), W_TAILMAT); tb.rotation.x = -Math.PI / 2; tb.position.set(0, 0.07, -L / 2 - 1.4); g.add(tb);
   return { g, wheels, r: wr, len: L };
 }
 const W_WHEEL = std(0xffffff, 0.7, 0.2, { vertexColors: true });
@@ -1650,6 +1715,228 @@ function worldFrame(dt) {
     for (const w of v.wheels) w.rotation.x += (v.v * dt) / v.r;
     if (v.x * v.dir > 118) { v.wait = 2 + Math.random() * 7; v.x = -v.dir * 118; v.v = 0; v.cruise = (v.len > 9 ? 6 : 7) + Math.random() * 3; }
   }
+}
+
+/* =====================================================================
+   SIKLUS WAKTU, CUACA HUJAN, 4 MUSIM (otomatis, berbasis dt)
+   Uji cepat lewat alamat: ?jam=20&musim=dingin&cuaca=hujan&diam=1  (musim: semi, panas, gugur, dingin)
+   ===================================================================== */
+const SEASONS = ['Semi', 'Panas', 'Gugur', 'Dingin'], SEAS_ICON = ['🌸', '☀️', '🍂', '❄️'];
+const ENV = { hour: 8, day: 0, t0: 10, dayLen: 360, seasonDays: 2, frozen: false, fixSeason: -1, force: '', weather: 'clear', wTimer: 40, cloud: 0.05, rain: 0, wet: 0, snowCover: 0, wind: 0.3, hudKey: '', skyAcc: 1, night: 0, daylight: 1, lamps: 0, sw: 1 };
+const SW = [1, 0, 0, 0];
+{
+  const q = new URLSearchParams(location.search || '');
+  if (q.has('jam')) ENV.hour = ((parseFloat(q.get('jam')) % 24) + 24) % 24;
+  if (q.has('musim')) { const m = q.get('musim').toLowerCase(), i = ['semi', 'panas', 'gugur', 'dingin'].indexOf(m); ENV.fixSeason = i >= 0 ? i : Math.max(0, Math.min(3, parseInt(m, 10) || 0)); }
+  if (q.has('cuaca')) ENV.force = { cerah: 'clear', mendung: 'cloudy', hujan: 'rain' }[q.get('cuaca').toLowerCase()] || '';
+  if (q.has('diam')) ENV.frozen = q.get('diam') !== '0';
+  if (q.has('kec')) ENV.dayLen = 360 / Math.max(0.1, parseFloat(q.get('kec')) || 1);
+  if (ENV.force) { ENV.weather = ENV.force; }
+}
+const Ecol = (h) => new THREE.Color(h);
+const KFS = [   // jam, warna matahari/bulan, intensitas, hemisfer langit/tanah, intensitas hemisfer, env, langit atas/tengah/horizon, eksposur
+  [0, 0x7aa0ff, 0.5, 0x1c2a5c, 0x0e1224, 0.42, 0.22, 0x050a1c, 0x0b1536, 0x16254d, 1.05],
+  [5, 0x7aa0ff, 0.46, 0x1c2a5c, 0x0e1224, 0.42, 0.22, 0x070d26, 0x14204a, 0x253463, 1.05],
+  [6, 0xffa868, 1.3, 0x7a7aa8, 0x4a4a52, 0.46, 0.34, 0x2b3f7a, 0x8a6a8a, 0xf4a878, 1.0],
+  [8, 0xffd9a0, 2.5, 0xa9c8ee, 0x6b7c59, 0.55, 0.5, 0x5a8fd6, 0x9cc6ea, 0xffe2b8, 0.95],
+  [11, 0xfff2dc, 3.0, 0x9ec5eb, 0x6b7c59, 0.58, 0.58, 0x4f8fe0, 0x9ec7ef, 0xd6e7f5, 0.92],
+  [15, 0xffecc8, 2.9, 0x9ec5eb, 0x6b7c59, 0.56, 0.56, 0x4f8fe0, 0xa4c9ee, 0xe0e9f2, 0.92],
+  [17.3, 0xffb060, 2.4, 0xd8a890, 0x6a5a50, 0.5, 0.46, 0x4a6ab0, 0xe8a770, 0xffc27a, 0.95],
+  [18.6, 0xff6a48, 1.1, 0x7a6a9a, 0x3a3040, 0.42, 0.32, 0x2c2f6b, 0x8a4f7a, 0xf08a5a, 1.0],
+  [19.8, 0x7aa0ff, 0.5, 0x2a3566, 0x151a2c, 0.42, 0.24, 0x0a1030, 0x1a2250, 0x3a3a68, 1.05],
+  [24, 0x7aa0ff, 0.5, 0x1c2a5c, 0x0e1224, 0.42, 0.22, 0x050a1c, 0x0b1536, 0x16254d, 1.05]
+].map((k) => ({ h: k[0], sc: Ecol(k[1]), si: k[2], hs: Ecol(k[3]), hg: Ecol(k[4]), hi: k[5], ei: k[6], st: Ecol(k[7]), sm: Ecol(k[8]), sh: Ecol(k[9]), ex: k[10] }));
+const KF = { sc: new THREE.Color(), si: 0, hs: new THREE.Color(), hg: new THREE.Color(), hi: 0, ei: 0, st: new THREE.Color(), sm: new THREE.Color(), sh: new THREE.Color(), ex: 1 };
+const smoothE = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function sampleKF(h) {
+  let i = 0; while (i < KFS.length - 2 && h >= KFS[i + 1].h) i++;
+  const a = KFS[i], b = KFS[i + 1], f = smoothE(0, 1, (h - a.h) / (b.h - a.h));
+  KF.sc.lerpColors(a.sc, b.sc, f); KF.si = a.si + (b.si - a.si) * f; KF.hs.lerpColors(a.hs, b.hs, f); KF.hg.lerpColors(a.hg, b.hg, f);
+  KF.hi = a.hi + (b.hi - a.hi) * f; KF.ei = a.ei + (b.ei - a.ei) * f; KF.st.lerpColors(a.st, b.st, f); KF.sm.lerpColors(a.sm, b.sm, f); KF.sh.lerpColors(a.sh, b.sh, f); KF.ex = a.ex + (b.ex - a.ex) * f;
+}
+/* benda langit: matahari, bulan, bintang */
+const SKY = new THREE.Group(); scene.add(SKY);
+const sunTex = canvasTex(128, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,255,240,1)'); g.addColorStop(0.18, 'rgba(255,236,170,1)'); g.addColorStop(0.35, 'rgba(255,200,110,.45)'); g.addColorStop(1, 'rgba(255,170,80,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+const moonTex = canvasTex(128, 128, (c, w, h) => {
+  const g = c.createRadialGradient(w / 2, h / 2, w * 0.2, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(190,210,255,.5)'); g.addColorStop(1, 'rgba(190,210,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#eef3ff'; c.beginPath(); c.arc(w / 2, h / 2, w * 0.2, 0, TAU); c.fill();
+  c.fillStyle = 'rgba(150,165,200,.45)'; for (const [x, y, r] of [[0.46, 0.46, 0.04], [0.55, 0.52, 0.05], [0.5, 0.58, 0.03], [0.44, 0.54, 0.025]]) { c.beginPath(); c.arc(w * x, h * y, w * r, 0, TAU); c.fill(); }
+});
+const sunSp = new THREE.Sprite(new THREE.SpriteMaterial({ map: sunTex, fog: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+const moonSp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonTex, fog: false, transparent: true, depthWrite: false }));
+sunSp.scale.set(70, 70, 1); moonSp.scale.set(30, 30, 1); SKY.add(sunSp, moonSp);
+const stars = (() => {
+  const n = IS_MOBILE ? 220 : 420, pos = new Float32Array(n * 3), r = rng(88);
+  for (let i = 0; i < n; i++) { const a = r() * TAU, e = 0.05 + r() * 1.4, rr = 300; pos[i * 3] = Math.cos(a) * Math.cos(e) * rr; pos[i * 3 + 1] = Math.sin(e) * rr; pos[i * 3 + 2] = Math.sin(a) * Math.cos(e) * rr; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const p = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.7, sizeAttenuation: false, fog: false, transparent: true, opacity: 0, depthWrite: false }));
+  p.frustumCulled = false; SKY.add(p); return p;
+})();
+
+/* partikel: hujan (garis), riak, salju, kelopak/daun, kupu-kupu & burung */
+const ENVG = new THREE.Group(); scene.add(ENVG);        // mengikuti pemain
+const RAIN_N = IS_MOBILE ? 420 : 900, SNOW_N = IS_MOBILE ? 320 : 700, SEAS_N = IS_MOBILE ? 70 : 140;
+const rainGeo = new THREE.BufferGeometry(), rainPos = new Float32Array(RAIN_N * 6), rainV = new Float32Array(RAIN_N);
+for (let i = 0; i < RAIN_N; i++) { const x = (Math.random() * 2 - 1) * 22, y = Math.random() * 22, z = (Math.random() * 2 - 1) * 22; rainPos.set([x, y, z, x, y + 0.9, z], i * 6); rainV[i] = 18 + Math.random() * 8; }
+rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+const rainLines = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: 0xcfe0f5, transparent: true, opacity: 0, depthWrite: false })); rainLines.frustumCulled = false; rainLines.visible = false; ENVG.add(rainLines);
+const snowGeo = new THREE.BufferGeometry(), snowPos = new Float32Array(SNOW_N * 3), snowS = new Float32Array(SNOW_N * 2);
+for (let i = 0; i < SNOW_N; i++) { snowPos.set([(Math.random() * 2 - 1) * 24, Math.random() * 16, (Math.random() * 2 - 1) * 24], i * 3); snowS[i * 2] = 0.9 + Math.random() * 0.8; snowS[i * 2 + 1] = Math.random() * TAU; }
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snowPts = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.26, map: glowTex, transparent: true, opacity: 0, depthWrite: false })); snowPts.frustumCulled = false; snowPts.visible = false; ENVG.add(snowPts);
+const seasGeo = new THREE.BufferGeometry(), seasPos = new Float32Array(SEAS_N * 3), seasCol = new Float32Array(SEAS_N * 3), seasS = new Float32Array(SEAS_N * 2);
+for (let i = 0; i < SEAS_N; i++) { seasPos.set([(Math.random() * 2 - 1) * 24, Math.random() * 10, (Math.random() * 2 - 1) * 24], i * 3); seasS[i * 2] = 0.35 + Math.random() * 0.4; seasS[i * 2 + 1] = Math.random() * TAU; }
+seasGeo.setAttribute('position', new THREE.BufferAttribute(seasPos, 3)); seasGeo.setAttribute('color', new THREE.BufferAttribute(seasCol, 3));
+const seasPts = new THREE.Points(seasGeo, new THREE.PointsMaterial({ size: 0.2, map: glowTex, vertexColors: true, transparent: true, opacity: 0, depthWrite: false })); seasPts.frustumCulled = false; seasPts.visible = false; ENVG.add(seasPts);
+let seasPal = -1;
+const PAL = [[[1, 0.72, 0.82], [1, 0.86, 0.9], [1, 1, 1]], null, [[0.95, 0.5, 0.1], [0.75, 0.2, 0.08], [0.95, 0.75, 0.2]], null];
+function paintSeasonParticles(s) { seasPal = s; const p = PAL[s]; for (let i = 0; i < SEAS_N; i++) { const c = p[i % p.length]; seasCol[i * 3] = c[0]; seasCol[i * 3 + 1] = c[1]; seasCol[i * 3 + 2] = c[2]; } seasGeo.attributes.color.needsUpdate = true; seasPts.material.size = s === 2 ? 0.28 : 0.2; }
+const RIP_N = IS_MOBILE ? 28 : 56, ripGeo = new THREE.RingGeometry(0.1, 0.14, 14); ripGeo.rotateX(-Math.PI / 2);
+const ripples = new THREE.InstancedMesh(ripGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }), RIP_N);
+const ripS = [], ripC = new THREE.Color();
+for (let i = 0; i < RIP_N; i++) { ripS.push({ x: 0, z: 0, age: Math.random() }); ripples.setColorAt(i, ripC.setScalar(0)); }
+ripples.frustumCulled = false; ripples.visible = false; scene.add(ripples);
+const fly = (() => {   // kupu-kupu (siang, musim semi/panas) dan burung (siang, selain dingin)
+  const wing = new THREE.BufferGeometry(); wing.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.22, 0.06, 0.12, 0.2, 0, -0.1, 0, 0, 0, -0.22, 0.06, 0.12, -0.2, 0, -0.1], 3)); wing.computeVertexNormals();
+  const NB = 7, bf = new THREE.InstancedMesh(wing, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, vertexColors: false }), NB), c = new THREE.Color();
+  for (let i = 0; i < NB; i++) bf.setColorAt(i, c.setHSL([0.12, 0.58, 0.95, 0.07, 0.8, 0.5, 0.15][i], 0.9, 0.58));
+  bf.frustumCulled = false; bf.visible = false; scene.add(bf);
+  const bird = new THREE.BufferGeometry(); bird.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.7, 0.18, 0.1, 0.5, 0, -0.1, 0, 0, 0, -0.7, 0.18, 0.1, -0.5, 0, -0.1], 3)); bird.computeVertexNormals();
+  const NR = 4, bi = new THREE.InstancedMesh(bird, new THREE.MeshBasicMaterial({ color: 0x2b2f38, side: THREE.DoubleSide }), NR); bi.frustumCulled = false; bi.visible = false; scene.add(bi);
+  return { bf, NB, bi, NR, seed: Array.from({ length: NB + NR }, () => Math.random() * TAU) };
+})();
+const E_m = new THREE.Matrix4(), E_q = new THREE.Quaternion(), E_s = new THREE.Vector3(), E_p = new THREE.Vector3(), E_e = new THREE.Euler(), E_c1 = new THREE.Color(), E_c2 = new THREE.Color();
+const GREY = new THREE.Color(0x8a95a3), DARKG = new THREE.Color(0x3a4350);
+const SEAS_GRASS = [[1.02, 1.1, 0.92], [0.84, 1.0, 0.78], [1.32, 1.04, 0.62], [1.12, 1.18, 1.24]];
+const hedgeBase = new THREE.Color();
+function pickWeather() {
+  const s = ENV.sw >= 0 ? ENV.sw : 0, r = Math.random();
+  const P = [[0.35, 0.3, 0.35], [0.65, 0.22, 0.13], [0.3, 0.35, 0.35], [0.45, 0.4, 0.15]][s];
+  ENV.weather = r < P[0] ? 'clear' : r < P[0] + P[1] ? 'cloudy' : 'rain'; ENV.wTimer = 45 + Math.random() * 75;
+}
+function envFrame(dt) {
+  if (hc) { renderer.toneMappingExposure = 0.92; ENVG.visible = false; SKY.visible = false; ripples.visible = false; fly.bf.visible = fly.bi.visible = false; return; }
+  ENVG.visible = true; SKY.visible = true;
+  const px = player.position.x, pz = player.position.z;
+  /* --- waktu & musim --- */
+  if (!ENV.frozen) { ENV.hour += (dt * 24) / ENV.dayLen; if (ENV.hour >= 24) { ENV.hour -= 24; ENV.day++; } }
+  const h = ENV.hour, tt = ENV.t0 + ENV.day * 24 + h, phase = (((tt / (24 * ENV.seasonDays)) % 4) + 4) % 4;
+  let ws = 0;
+  for (let i = 0; i < 4; i++) { const d0 = Math.abs(phase - (i + 0.5)), d = Math.min(d0, 4 - d0); SW[i] = ENV.fixSeason >= 0 ? (i === ENV.fixSeason ? 1 : 0) : Math.max(0, Math.min(1, 1 - (d - 0.32) / 0.36)); ws += SW[i]; }
+  for (let i = 0; i < 4; i++) SW[i] /= ws || 1;
+  ENVU.w.value.set(SW[0], SW[1], SW[2], SW[3]);
+  let best = 0; for (let i = 1; i < 4; i++) if (SW[i] > SW[best]) best = i; ENV.sw = best;
+  /* --- cuaca --- */
+  if (!ENV.force && !ENV.frozen) { ENV.wTimer -= dt; if (ENV.wTimer <= 0) pickWeather(); }
+  const rainI = SW[3] > 0.5 ? 0.9 : [0.55, 1.0, 0.45, 0.9][best];
+  const cloudT = ENV.weather === 'clear' ? 0.05 : ENV.weather === 'cloudy' ? 0.6 : 0.92, rainT = ENV.weather === 'rain' ? rainI : 0;
+  const kc = 1 - Math.exp(-dt / 6), kr = 1 - Math.exp(-dt / 9);
+  ENV.cloud += (cloudT - ENV.cloud) * kc; ENV.rain += (rainT - ENV.rain) * kr; ENV.wind += ((ENV.weather === 'clear' ? 0.25 : 0.6) + SW[2] * 0.4 - ENV.wind) * kc;
+  const wetT = SW[3] > 0.5 ? 0 : ENV.rain; ENV.wet += (wetT > ENV.wet ? (wetT - ENV.wet) * (1 - Math.exp(-dt / 10)) : -dt / 110); ENV.wet = Math.max(0, Math.min(1, ENV.wet));
+  const snowT = SW[3] > 0.2 ? Math.min(0.9, 0.25 + ENV.rain * 0.8) * SW[3] : 0;
+  ENV.snowCover += (snowT > ENV.snowCover ? (snowT - ENV.snowCover) * (1 - Math.exp(-dt / 40)) : -dt / 70); ENV.snowCover = Math.max(0, Math.min(0.85, ENV.snowCover)); ENVU.snow.value = ENV.snowCover;
+  /* --- pencahayaan --- */
+  sampleKF(h);
+  const sunF = Math.max(0, Math.min(1, (h - 6) / 12.5)), moonF = Math.max(0, Math.min(1, ((h < 6 ? h + 24 : h) - 18.5) / 11.5));
+  const sunUp = h > 5.7 && h < 19.0, sunElev = Math.sin(sunF * Math.PI), moonElev = Math.sin(moonF * Math.PI);
+  const swt = smoothE(5.2, 6.4, h) * (1 - smoothE(18.2, 19.4, h)), dip = 0.35 + 0.65 * Math.abs(swt * 2 - 1);
+  E_p.set(Math.cos(sunF * Math.PI), Math.max(0.22, sunElev), 0.32).normalize(); E_e.set(0, 0, 0);
+  const lx = swt >= 0.5 ? E_p.x : Math.cos(moonF * Math.PI), ly = swt >= 0.5 ? E_p.y : Math.max(0.22, moonElev), lz = swt >= 0.5 ? E_p.z : 0.32, ln = Math.hypot(lx, ly, lz) || 1;
+  SUN_OFF.set((lx / ln) * 52, (ly / ln) * 52, (lz / ln) * 52);
+  const cl = ENV.cloud, dark = cl * 0.62 + ENV.rain * 0.12, ww = SW[3];
+  sun.color.copy(KF.sc).lerp(GREY, cl * 0.55); sun.intensity = KF.si * dip * (1 - dark) * (1 + SW[1] * 0.05 - ww * 0.08);
+  hemi.color.copy(KF.hs).lerp(GREY, cl * 0.5); hemi.groundColor.copy(KF.hg); hemi.intensity = KF.hi * (1 + cl * 0.22);
+  scene.environmentIntensity = KF.ei * (1 - cl * 0.25); renderer.toneMappingExposure = KF.ex * (1 - 0.1 * cl);
+  ENV.night = h >= 12 ? smoothE(17.6, 19.4, h) : 1 - smoothE(5.0, 6.6, h); ENV.daylight = 1 - ENV.night;
+  ENV.lamps = Math.max(ENV.night, smoothE(0.5, 0.9, cl) * 0.9);
+  /* --- langit & kabut (gambar ulang kanvas 6x/detik) --- */
+  ENV.skyAcc += dt;
+  const gt = E_c1.copy(KF.st), gm = E_c2.copy(KF.sm);
+  if (ENV.skyAcc > 0.16) {
+    ENV.skyAcc = 0;
+    const cv = skyTex.image, cx = cv.getContext('2d'), gradient = cx.createLinearGradient(0, 0, 0, cv.height), gh = new THREE.Color().copy(KF.sh);
+    const grey = ENV.night > 0.5 ? DARKG : GREY, k = Math.min(1, cl * 0.8);
+    gt.lerp(grey, k * 0.75); gm.lerp(grey, k * 0.8); gh.lerp(grey, k * 0.7);
+    if (ww > 0) { gt.lerp(new THREE.Color(0xb8c7dc), ww * 0.2 * ENV.daylight); gh.lerp(new THREE.Color(0xdde8f4), ww * 0.35 * ENV.daylight); }
+    gradient.addColorStop(0, '#' + gt.getHexString()); gradient.addColorStop(0.62, '#' + gm.getHexString()); gradient.addColorStop(1, '#' + gh.getHexString());
+    cx.fillStyle = gradient; cx.fillRect(0, 0, cv.width, cv.height); skyTex.needsUpdate = true;
+    scene.fog.color.copy(gh).lerp(E_c1.setHex(0x9aa8b8), 0.12 * cl);
+  }
+  const morning = smoothE(5, 6.5, h) * (1 - smoothE(8.5, 10.5, h));
+  scene.fog.density = 0.012 * (1 + ENV.rain * 1.3 + cl * 0.35) + 0.0045 * morning + 0.004 * ww;
+  /* --- matahari, bulan, bintang mengikuti kamera --- */
+  SKY.position.copy(camera.position);
+  sunSp.position.set(Math.cos(sunF * Math.PI) * 250, sunElev * 210 - 8, 0.32 * 250); sunSp.material.opacity = (sunUp ? Math.min(1, sunElev * 5) : 0) * (1 - cl * 0.9);
+  moonSp.position.set(Math.cos(moonF * Math.PI) * 250, moonElev * 210 - 8, 0.32 * 250); moonSp.material.opacity = ENV.night * Math.min(1, moonElev * 5 + 0.05) * (1 - cl * 0.9);
+  stars.material.opacity = Math.max(0, ENV.night - 0.15) * (1 - cl * 0.9) * 0.95;
+  /* --- lampu otomatis --- */
+  const L = ENV.lamps;
+  W_LAMPMATS.glow.color.setRGB(0.5 + 1.0 * L, 0.46 + 0.69 * L, 0.4 + 0.3 * L); W_LAMPMATS.pool.opacity = 0.04 + 0.55 * L;
+  W_GLOW.color.setScalar(0.5 + 0.7 * L); W_VLIGHT.color.setScalar(0.45 + 0.65 * L); W_BEAMMAT.opacity = 0.6 * L; W_TAILMAT.opacity = 0.4 * L;
+  /* --- permukaan basah, musim pada tanah, salju --- */
+  const wet = ENV.wet, sn = ENV.snowCover, dl = ENV.daylight;
+  for (const m of [roadMat, paveMat, paveMat2, plazaMat]) { m.roughness = 1 - 0.74 * wet; m.envMapIntensity = 1 + 1.3 * wet; m.color.setScalar(1 - 0.26 * wet); m.emissive.setScalar(sn * 0.1 * (0.2 + 0.8 * dl)); }
+  { let r = 0, g = 0, b = 0; for (let i = 0; i < 4; i++) { r += SEAS_GRASS[i][0] * SW[i]; g += SEAS_GRASS[i][1] * SW[i]; b += SEAS_GRASS[i][2] * SW[i]; } const wd = 1 - 0.14 * wet - 0.45 * sn; grassMat.color.setRGB(r * wd, g * wd, b * wd); grassMat.emissive.setRGB(0.46, 0.48, 0.52).multiplyScalar(sn * 0.6 * (0.2 + 0.8 * dl)); }
+  W_ROOF.color.setScalar(1 + 0.6 * sn); W_ROOF.emissive.setScalar(sn * 0.12 * dl);
+  hedgeBase.setRGB(SW[0] * 1.1 + SW[1] * 0.8 + SW[2] * 1.3 + SW[3] * 1.1, SW[0] * 1.15 + SW[1] * 1.0 + SW[2] * 0.85 + SW[3] * 1.2, SW[0] * 0.95 + SW[1] * 0.8 + SW[2] * 0.4 + SW[3] * 1.3); W_SEASONAL.hedge.color.copy(hedgeBase).lerp(E_c1.setHex(0xffffff), sn * 0.5);
+  const bloom = Math.max(0, SW[0] * 1.0 + SW[1] * 0.8 + SW[2] * 0.25);
+  for (const f of W_SEASONAL.flowers) f.im.count = Math.floor(f.n * Math.min(1, bloom));
+  /* --- partikel --- */
+  ENVG.position.set(px, 0, pz);
+  const rainOn = ENV.rain * (1 - ww) > 0.03; rainLines.visible = rainOn;
+  if (rainOn) {
+    rainLines.material.opacity = 0.5 * ENV.rain; const wx = ENV.wind * 0.18, a = rainGeo.attributes.position.array;
+    for (let i = 0; i < RAIN_N; i++) {
+      const o = i * 6, v = rainV[i] * dt; a[o + 1] -= v; a[o + 4] -= v; a[o] += wx * v * 0.3; a[o + 3] += wx * v * 0.3;
+      if (a[o + 1] < 0) { const x = (Math.random() * 2 - 1) * 22, z = (Math.random() * 2 - 1) * 22, y = 20 + Math.random() * 3; a[o] = x; a[o + 1] = y; a[o + 2] = z; a[o + 3] = x + wx * 0.3; a[o + 4] = y + 0.9; a[o + 5] = z; }
+    }
+    rainGeo.attributes.position.needsUpdate = true;
+  }
+  ripples.visible = rainOn;
+  if (rainOn) {
+    for (let i = 0; i < RIP_N; i++) {
+      const r = ripS[i]; r.age += dt * 1.6; if (r.age > 1) { r.age = 0; r.x = px + (Math.random() * 2 - 1) * 15; r.z = pz + (Math.random() * 2 - 1) * 15; }
+      const sc = 0.4 + r.age * 2.6; E_m.makeScale(sc, 1, sc); E_m.setPosition(r.x, 0.07, r.z); ripples.setMatrixAt(i, E_m); ripples.setColorAt(i, E_c1.setScalar((1 - r.age) * ENV.rain * 0.9));
+    }
+    ripples.instanceMatrix.needsUpdate = true; ripples.instanceColor.needsUpdate = true;
+  }
+  const snowI = ww * Math.max(ENV.rain, ENV.weather === 'cloudy' ? 0.6 : 0.45), snowOn = snowI > 0.04; snowPts.visible = snowOn;
+  if (snowOn) {
+    snowPts.material.opacity = Math.min(0.95, snowI * 1.1); const a = snowGeo.attributes.position.array;
+    for (let i = 0; i < SNOW_N; i++) { const o = i * 3; a[o + 1] -= snowS[i * 2] * dt * (0.8 + snowI * 0.8); a[o] += Math.sin(tt * 1.3 + snowS[i * 2 + 1]) * dt * 0.5 + ENV.wind * dt * 0.4; a[o + 2] += Math.cos(tt * 1.1 + snowS[i * 2 + 1]) * dt * 0.3; if (a[o + 1] < 0) { a[o + 1] = 15 + Math.random() * 2; a[o] = (Math.random() * 2 - 1) * 24; a[o + 2] = (Math.random() * 2 - 1) * 24; } if (a[o] > 24) a[o] -= 48; }
+    snowGeo.attributes.position.needsUpdate = true;
+  }
+  const petalW = Math.max(SW[0], SW[2]) * (1 - ENV.rain * 0.4), petalOn = petalW > 0.04 && ww < 0.5; seasPts.visible = petalOn;
+  if (petalOn) {
+    const sIdx = SW[0] >= SW[2] ? 0 : 2; if (sIdx !== seasPal) paintSeasonParticles(sIdx);
+    seasPts.material.opacity = Math.min(0.95, petalW); const a = seasGeo.attributes.position.array, windv = 0.5 + ENV.wind * 1.4;
+    for (let i = 0; i < SEAS_N; i++) { const o = i * 3; a[o + 1] -= seasS[i * 2] * dt * (sIdx === 2 ? 1.0 : 0.8); a[o] += (Math.sin(tt * 1.7 + seasS[i * 2 + 1]) * 0.45 + windv) * dt; a[o + 2] += Math.cos(tt * 1.3 + seasS[i * 2 + 1]) * dt * 0.4; if (a[o + 1] < 0.05) { a[o + 1] = 8 + Math.random() * 3; a[o] = -24 + Math.random() * 10; a[o + 2] = (Math.random() * 2 - 1) * 24; } if (a[o] > 24) a[o] -= 48; }
+    seasGeo.attributes.position.needsUpdate = true;
+  }
+  const dayFly = ENV.daylight * (1 - ENV.rain) * (1 - cl * 0.6), bfV = (SW[0] * 0.7 + SW[1]) * dayFly, brV = (1 - SW[3]) * dayFly;
+  fly.bf.visible = bfV > 0.1; fly.bi.visible = brV > 0.2;
+  if (fly.bf.visible) {
+    const cnt = Math.min(fly.NB, Math.ceil(fly.NB * bfV)); fly.bf.count = cnt;
+    for (let i = 0; i < cnt; i++) {
+      const sd = fly.seed[i], cx0 = [0, -14, 14, -20, 20, 0, 9][i], cz0 = [-15, -6.5, -6.5, -15, -15, -30, -9][i], a = tt * 0.9 + sd * 3, r = 3 + (i % 3) * 1.4;
+      E_p.set(cx0 + Math.cos(a) * r, 1.3 + Math.sin(tt * 1.7 + sd) * 0.5 + (i % 2) * 0.5, cz0 + Math.sin(a * 1.3) * r); const fl = 0.25 + 0.75 * Math.abs(Math.sin(tt * 26 + sd * 5));
+      E_q.setFromEuler(E_e.set(0, -a * 1.3 + Math.PI / 2, 0)); E_s.set(1, fl, 1); E_m.compose(E_p, E_q, E_s); fly.bf.setMatrixAt(i, E_m);
+    }
+    fly.bf.instanceMatrix.needsUpdate = true;
+  }
+  if (fly.bi.visible) {
+    for (let i = 0; i < fly.NR; i++) {
+      const sd = fly.seed[fly.NB + i], a = tt * (0.12 + i * 0.03) + sd, r = 26 + i * 9;
+      E_p.set(Math.cos(a) * r, 16 + i * 2 + Math.sin(tt * 0.9 + sd), -20 + Math.sin(a) * r * 0.8); E_q.setFromEuler(E_e.set(0, -a + Math.PI, 0)); E_s.set(1, 0.4 + 0.6 * Math.abs(Math.sin(tt * 5 + sd * 3)), 1); E_m.compose(E_p, E_q, E_s); fly.bi.setMatrixAt(i, E_m);
+    }
+    fly.bi.instanceMatrix.needsUpdate = true;
+  }
+  W_AMB.dust.pts.material.opacity = 0.55 * ENV.daylight * (SW[1] * 1.0 + SW[0] * 0.6 + SW[2] * 0.4) * (1 - ENV.rain); W_AMB.leaves.pts.visible = false;
+  /* --- indikator HUD --- */
+  const phaseName = h >= 6 && h < 10 ? '🌅 Pagi' : h >= 10 && h < 15 ? '☀️ Siang' : h >= 15 && h < 18.5 ? '🌇 Sore' : '🌙 Malam';
+  const wName = ww > 0.5 ? (ENV.rain > 0.3 ? '❄️ Salju' : ENV.cloud > 0.4 ? '☁️ Mendung' : '☀️ Cerah') : ENV.rain > 0.5 ? '🌧️ Hujan' : ENV.rain > 0.15 ? '🌦️ Gerimis' : ENV.cloud > 0.4 ? '⛅ Mendung' : '☀️ Cerah';
+  const mm = Math.floor(h * 60), key = phaseName + '|' + wName + '|' + best + '|' + Math.floor(mm / 5);
+  if (key !== ENV.hudKey) { ENV.hudKey = key; const hh = String(Math.floor(mm / 60)).padStart(2, '0') + ':' + String(Math.floor((mm % 60) / 5) * 5).padStart(2, '0'); const t2 = phaseName + ' ' + hh + ' • ' + wName + ' • ' + SEAS_ICON[best] + ' ' + SEASONS[best]; const e = $('envHud'); e.textContent = t2; e.setAttribute('aria-label', 'Suasana: ' + t2.replace(/[^\p{L}\p{N}: •]/gu, '')); }
 }
 
 
@@ -1837,13 +2124,15 @@ function flushB(g, B, mats) {
   }
 }
 function buildSchool(i) {
-  const def = LABS[i], Ly = LAYOUT.lab[i], g = new THREE.Group(), B = newB();
+  const def = LABS[i], Ly = i === 4 ? LAYOUT.event : LAYOUT.lab[i], g = new THREE.Group(), B = newB();
   g.position.set(Ly.x, 0, Ly.z); g.rotation.y = Ly.rot; g.userData.lab = i; scene.add(g); labGroups.push(g);
-  const conc = concMat(['#d8c3a5', '#c3d0cb', '#cfc5db'][i]), seed = 100 + i * 17, GR = { x: Ly.x, z: Ly.z, rot: Ly.rot };
+  const conc = concMat(['#d8c3a5', '#c3d0cb', '#cfc5db', '#d8c3a5', '#e4d4f4'][i]), seed = 100 + i * 17, GR = { x: Ly.x, z: Ly.z, rot: Ly.rot };
   const spec = [
     { main: { cx: 0, cz: 0, w: 15, d: 9, floors: 2, fh: 3.6, bays: 5, door: true, kind: 'hw' }, wings: [{ cx: 11.2, cz: -1.2, w: 7, d: 6.6, floors: 1, fh: 3.6, bays: 3, kind: 'hw' }] },
     { main: { cx: 0, cz: 0, w: 16, d: 9, floors: 2, fh: 3.7, bays: 5, door: true, kind: 'office' }, wings: [{ cx: -11.4, cz: 2.2, w: 5.4, d: 13.4, floors: 2, fh: 3.7, bays: 2, kind: 'office' }, { cx: 13.6, cz: -0.6, w: 5.4, d: 7.4, floors: 2, fh: 3.7, bays: 2, kind: 'office' }] },
-    { main: { cx: 0, cz: 0, w: 14, d: 9, floors: 2, fh: 3.6, bays: 5, door: true, kind: 'net' }, wings: [{ cx: 9.6, cz: -1.2, w: 4.6, d: 6.4, floors: 3, fh: 3.6, bays: 2, kind: 'net' }, { cx: -10.2, cz: -0.8, w: 5.6, d: 6.8, floors: 1, fh: 3.6, bays: 2, kind: 'net' }] }
+    { main: { cx: 0, cz: 0, w: 14, d: 9, floors: 2, fh: 3.6, bays: 5, door: true, kind: 'net' }, wings: [{ cx: 9.6, cz: -1.2, w: 4.6, d: 6.4, floors: 3, fh: 3.6, bays: 2, kind: 'net' }, { cx: -10.2, cz: -0.8, w: 5.6, d: 6.8, floors: 1, fh: 3.6, bays: 2, kind: 'net' }] },
+    null,
+    { main: { cx: 0, cz: 0, w: 15, d: 9, floors: 2, fh: 3.7, bays: 5, door: true, kind: 'office' }, wings: [{ cx: -11.2, cz: -0.5, w: 5, d: 7.4, floors: 1, fh: 3.7, bays: 2, kind: 'office' }, { cx: 11.2, cz: -0.5, w: 5, d: 7.4, floors: 1, fh: 3.7, bays: 2, kind: 'office' }] }
   ][i];
   const M = mass(B, spec.main, seed), D = spec.main.d, fh = spec.main.fh, W = spec.main.w;
   spec.wings.forEach((wg, k) => { mass(B, wg, seed + 7 + k); addBoxLocal(GR, wg.cx, wg.cz, wg.w / 2 + 0.3, wg.d / 2 + 0.3); });
@@ -1862,6 +2151,7 @@ function buildSchool(i) {
   const dw = Math.min(1.2, M.bayW / 2), doorMat = std(0x35506b, 0.15, 0.3, { emissive: 0x0a1a2a, emissiveIntensity: 1, transparent: true, opacity: 0.55 });
   const dl = new THREE.Mesh(new THREE.BoxGeometry(dw, 3.2, 0.08), doorMat), dr = new THREE.Mesh(new THREE.BoxGeometry(dw, 3.2, 0.08), doorMat);
   dl.position.set(-dw / 2, 1.9, pz + 0.05); dr.position.set(dw / 2, 1.9, pz + 0.05); g.add(dl, dr);
+  for (const sx of [-1, 1]) bBox(B.glow, 0.2, 0.32, 0.12, sx * (M.bayW / 2 + 0.42), 3.3, pz + 0.22, { col: 0xffe6b0 });
   bBox(B.frame, M.bayW + 0.1, 0.2, 0.3, 0, 3.55, pz); for (const sx of [-1, 1]) bBox(B.frame, 0.1, 3.3, 0.3, sx * (M.bayW / 2 + 0.02), 1.95, pz);
   // kanopi, papan nama di atap, kisi-kisi kayu
   const awningMat = std(def.accentHex, 0.6), awning = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.16, 2.1), awningMat);
@@ -1874,6 +2164,12 @@ function buildSchool(i) {
   if (i === 0) { bBox(B.glass, 7.4, 0.08, 2.4, 11.2, 3.4, 3.3); for (const sx of [-1, 1]) bBox(B.metal, 0.08, 3.4, 0.08, 11.2 + sx * 3.5, 1.7, 4.4); bBox(B.frame, 7.4, 0.1, 0.1, 11.2, 3.38, 4.45); }
   if (i === 1) { bBox(B.frame, 3.0, 0.2, 2.0, 9.4, fh + 0.1, 0); bBox(B.glass, 3.0, 2.2, 0.05, 9.4, fh + 1.3, 0.95); bBox(B.glass, 3.0, 2.2, 0.05, 9.4, fh + 1.3, -0.95); bBox(B.frame, 3.0, 0.15, 2.1, 9.4, fh + 2.5, 0); }
   if (i === 2) { bBox(B.glass, 5.6, 0.08, 2.2, -10.2, 3.4, 3.4); for (const sx of [-1, 1]) bBox(B.metal, 0.08, 3.4, 0.08, -10.2 + sx * 2.7, 1.7, 4.4); const tw = spec.wings[0]; bGeo(B.metal, new THREE.CylinderGeometry(0.08, 0.12, 6, 8), tw.cx, tw.floors * tw.fh + 3.35, tw.cz); bGeo(B.metal, new THREE.ConeGeometry(0.85, 0.35, 16), tw.cx + 0.2, tw.floors * tw.fh + 4.6, tw.cz + 0.4, { rx: -1.1 }); bGeo(B.glow, new THREE.SphereGeometry(0.12, 8, 6), tw.cx, tw.floors * tw.fh + 6.4, tw.cz, { col: 0xff3030 }); }
+  if (i === 4) {   // bendera pita classmeeting + tiang bendera di teras
+    const pc = [0xef4444, 0xfacc15, 0x22c55e, 0x3b82f6, 0xa855f7];
+    bBox(B.metal, 13.6, 0.04, 0.04, 0, 7.05, pz + 0.55);
+    for (let k = -6; k <= 6; k++) bBox(B.inter, 0.42, 0.42, 0.03, k * 1.04, 6.78 - Math.sin(((k + 6) / 12) * Math.PI) * 0.2, pz + 0.55, { col: pc[(k + 6) % 5], rz: Math.PI / 4 });
+    for (const sx of [-1, 1]) { bGeo(B.metal, new THREE.CylinderGeometry(0.05, 0.06, 5.6, 8), sx * 3.4, 2.8, pz + 2.1); bBox(B.inter, 1.0, 0.6, 0.03, sx * 3.4 + sx * 0.5, 5.1, pz + 2.1, { col: sx < 0 ? 0xdc2626 : 0x2563eb }); }
+  }
   flushB(g, B, { conc, frame: W_FRAME, glass: W_GLASS, wood: woodMat, metal: metalMat, inter: W_INTER, glow: W_GLOW, roof: W_ROOF });
   // papan nama (tekstur lama) di atap, cincin + ikon 3D
   const roofTop = M.roofTop, signN = canvasTex(1024, 256, drawSign(def, false)), signHC = canvasTex(1024, 256, drawSign(def, true));
@@ -1883,8 +2179,8 @@ function buildSchool(i) {
   const ringMat = std(def.accentHex, 0.5, 0, { emissive: def.accentHex, emissiveIntensity: 0.25 });
   const ring = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.4, 0.22, 48), ringMat); ring.position.set(0, roofTop + 0.12, -0.4); ring.castShadow = true; ring.receiveShadow = true; g.add(ring);
   for (let k = 0; k < 3; k++) { const ac = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.6, 0.8), metalMat); ac.position.set(-5.4 + k * 1.3 + (i === 2 ? 0 : 0), roofTop + 0.3, -3.0); ac.castShadow = true; g.add(ac); }
-  const inner = PROPS[i](); inner.position.x = [-0.15, -0.75, -0.3][i];
-  const prop = new THREE.Group(); prop.add(inner); prop.userData.leds = inner.userData.leds; prop.userData.arcs = inner.userData.arcs; prop.scale.setScalar(1.3);
+  const inner = PROPS[i](); inner.position.x = [-0.15, -0.75, -0.3, 0, 0][i];
+  const prop = new THREE.Group(); prop.add(inner); prop.userData.leds = inner.userData.leds; prop.userData.arcs = inner.userData.arcs; prop.userData.spots = inner.userData.spots; prop.userData.star = inner.userData.star; prop.scale.setScalar(1.3);
   prop.userData.baseY = roofTop + 0.7; prop.position.set(0, prop.userData.baseY, -0.4); prop.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.add(prop);
   labs.push({ def, group: g, signMat, signN, signHC, doorMat, awningMat, facadeMat: conc, sideMat: conc, ringMat, dl, dr, dx0: dw / 2, doorOpen: 0, doorTarget: 0, prop, leds: prop.userData.leds, arcs: prop.userData.arcs || [] });
 }
@@ -1912,8 +2208,8 @@ function drawTamanSign(hc) {
   const lawn = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 6.7, 0.2, 40), std(0x69b84f, 1)); lawn.position.set(0, 0.1, -5.5); lawn.receiveShadow = true; g.add(lawn);
   const fr = rng(7), fl = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 8, 6), std(0xffffff, 0.6), 64), m4 = new THREE.Matrix4(), col = new THREE.Color();
   for (let i = 0; i < 64; i++) { const a = fr() * TAU, r = 1.6 + fr() * 4.4; m4.makeTranslation(Math.cos(a) * r, 0.34, -5.5 + Math.sin(a) * r); fl.setMatrixAt(i, m4); col.setHSL(fr(), 0.85, 0.6); fl.setColorAt(i, col); }
-  g.add(fl);
-  const tg = new THREE.InstancedMesh(treeGeo(1), std(0xffffff, 0.9, 0, { vertexColors: true, flatShading: true }), 5);
+  g.add(fl); W_SEASONAL.flowers.push({ im: fl, n: 64 });
+  const tg = new THREE.InstancedMesh(treeGeo(1), W_TREEMAT.D, 5);
   [[-4.4, -8.4], [4.6, -8.6], [-5.2, -3.4], [5.4, -3.8], [0.4, -10.4]].forEach((p, i) => { m4.compose(new THREE.Vector3(p[0], 0.2, p[1]), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), i * 1.3), new THREE.Vector3(0.9, 0.9, 0.9)); tg.setMatrixAt(i, m4); });
   tg.castShadow = true; g.add(tg);
   // pagar sayap kiri-kanan
@@ -1945,6 +2241,344 @@ function drawTamanSign(hc) {
     ringMat: null, dl, dr, dx0: 0.62, doorOpen: 0, doorTarget: 0, prop, leds: [], arcs: [] });
 }
 
+
+/* =====================================================================
+   GEDUNG EVENT (Classmeeting): ikon atap panggung mini + piala + lampu sorot beranimasi
+   ===================================================================== */
+function propEvent() {
+  const g = new THREE.Group(), dark = std(0x1f2430, 0.4, 0.3), gold = std(0xf5b700, 0.26, 0.9), pur = std(0x7c3aed, 0.45, 0.2), steel = std(0xb9c0c8, 0.35, 0.85);
+  const add = (p, geo, mat, x, y, z, rx, ry, rz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (rx || ry || rz) m.rotation.set(rx || 0, ry || 0, rz || 0); m.castShadow = true; p.add(m); return m; };
+  add(g, new THREE.BoxGeometry(5.0, 0.3, 2.6), dark, 0, 0.15, 0); add(g, new THREE.BoxGeometry(4.5, 0.12, 2.2), pur, 0, 0.36, 0);
+  const tr = new THREE.Group(); tr.position.set(0, 0.42, 0); g.add(tr);
+  add(tr, new THREE.BoxGeometry(0.9, 0.18, 0.9), dark, 0, 0.09, 0); add(tr, new THREE.CylinderGeometry(0.1, 0.16, 0.5, 14), gold, 0, 0.43, 0);
+  add(tr, new THREE.CylinderGeometry(0.62, 0.3, 0.95, 24), gold, 0, 1.15, 0); add(tr, new THREE.TorusGeometry(0.62, 0.05, 8, 24), gold, 0, 1.63, 0, Math.PI / 2, 0, 0);
+  for (const sx of [-1, 1]) add(tr, new THREE.TorusGeometry(0.26, 0.05, 8, 16), gold, sx * 0.66, 1.2, 0);
+  const s5 = new THREE.Shape(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 0.2 : 0.46, a = (k * Math.PI) / 5 - Math.PI / 2; k ? s5.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s5.moveTo(Math.cos(a) * r, Math.sin(a) * r); } s5.closePath();
+  const star = new THREE.Mesh(new THREE.ExtrudeGeometry(s5, { depth: 0.12, bevelEnabled: false }), gold); star.position.set(0, 2.25, -0.06); star.castShadow = true; tr.add(star);
+  const leds = [], spots = [];
+  for (const sx of [-1, 1]) add(g, new THREE.CylinderGeometry(0.07, 0.09, 3.4, 8), steel, sx * 2.4, 2.1, 0);
+  add(g, new THREE.BoxGeometry(5.0, 0.12, 0.12), steel, 0, 3.8, 0);
+  [-1.6, 0, 1.6].forEach((x, k) => {
+    const sp = new THREE.Group(); sp.position.set(x, 3.7, 0.15); g.add(sp);
+    add(sp, new THREE.CylinderGeometry(0.2, 0.26, 0.42, 14), dark, 0, -0.1, 0);
+    const lm = std([0xfff2c0, 0xffd0e8, 0xc9e6ff][k], 0.3, 0, { emissive: [0xfff2c0, 0xffd0e8, 0xc9e6ff][k], emissiveIntensity: 1.2 }); leds.push(lm);
+    add(sp, new THREE.SphereGeometry(0.18, 12, 8), lm, 0, -0.34, 0);
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(1.05, 3.2, 20, 1, true), new THREE.MeshBasicMaterial({ color: [0xfff0c0, 0xffc0e0, 0xbfe0ff][k], transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+    beam.position.set(0, -2.0, 0); sp.add(beam); sp.userData.k = k; spots.push(sp);
+  });
+  g.userData.leds = leds; g.userData.arcs = []; g.userData.spots = spots; g.userData.star = star;
+  return g;
+}
+PROPS[4] = propEvent;
+buildSchool(4);
+
+/* =====================================================================
+   MODE 8: TARIK TAMBANG 2 vs 2 (Classmeeting, Gedung Event)
+   Soal hitung otomatis dari pengaturan guru; tali disinkronkan lewat "klaim" jawaban benar pertama
+   ===================================================================== */
+const TT_SLOTX = [-2.3, 2.3, -4.6, 4.6], TT_STEP = 0.9, TT_TEAM = ['Merah', 'Biru'], TT_COL = [0xdc2626, 0x2563eb], TT_ZSEP = 18;
+const TT_BOTNAMES = ['Adi', 'Bima', 'Citra', 'Dewi', 'Eko', 'Fitri', 'Gilang', 'Hana'];
+const TT_DIFF = { m: 'mudah', s: 'sedang', k: 'sulit' }, TT_DIFFK = { mudah: 'm', sedang: 's', sulit: 'k' };
+let TT = null;
+const ttShuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+
+/* ---------- generator soal penjumlahan/pengurangan (3 pilihan A B C, pengecoh berdekatan) ---------- */
+function generateMathQuestions(o) {
+  o = o || {};
+  const total = Math.max(1, Math.min(30, o.total | 0 || ((o.plus | 0) + (o.minus | 0)) || 10)), plus = Math.max(0, Math.min(total, o.plus === undefined ? Math.ceil(total / 2) : o.plus | 0)), minus = total - plus;
+  const diff = TT_DIFFK[o.diff] ? o.diff : 'sedang';
+  const lim = { mudah: { lo: 1, hi: 10, maxR: 10 }, sedang: { lo: 1, hi: 20, maxR: 30 }, sulit: { lo: 10, hi: 99, maxR: 150 } }[diff];
+  const ops = []; for (let i = 0; i < plus; i++) ops.push('+'); for (let i = 0; i < minus; i++) ops.push('-'); ttShuffle(ops);
+  const rr = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), seen = new Set(), out = [];
+  for (const op of ops) {
+    let a = 0, b = 0, c = 0, tries = 0;
+    do {
+      a = rr(lim.lo, lim.hi); b = rr(lim.lo, lim.hi);
+      if (op === '-' && a < b) { const t = a; a = b; b = t; }
+      c = op === '+' ? a + b : a - b; tries++;
+    } while ((c > lim.maxR || c < 0 || (op === '-' && diff === 'mudah' && a === b && tries < 20) || seen.has(a + op + b)) && tries < 80);
+    seen.add(a + op + b);
+    const cand = [c - 1, c + 1, c - 2, c + 2]; if (diff === 'sulit') cand.push(c - 10, c + 10);
+    const pool = cand.filter((x) => x >= 0 && x !== c); ttShuffle(pool);
+    const near = pool.filter((x) => Math.abs(x - c) <= 2), ds = (near.length >= 2 ? near : pool).slice(0, 2);
+    while (ds.length < 2) ds.push(c + 3 + ds.length);
+    const opts = ttShuffle([c, ds[0], ds[1]]);
+    out.push({ q: a + ' ' + (op === '+' ? '+' : '−') + ' ' + b + ' = ?', o: opts.map(String), a: opts.indexOf(c) });
+  }
+  return out;
+}
+function parseTT(s) {   // "5,s,6,4" = batas menang, tingkat, jumlah tambah, jumlah kurang
+  const m = /^([45]),([msk]),(\d{1,2}),(\d{1,2})$/.exec(String(s || ''));
+  if (!m) return { win: 5, diff: 'sedang', plus: 5, minus: 5, total: 10 };
+  const plus = Number(m[3]), minus = Number(m[4]);
+  return { win: Number(m[1]), diff: TT_DIFF[m[2]], plus, minus, total: Math.max(1, Math.min(30, plus + minus)) };
+}
+const ttCfgString = (c) => c.win + ',' + TT_DIFFK[c.diff] + ',' + c.plus + ',' + c.minus;
+
+/* ---------- penyelesai tali: murni dari data klaim (sama di semua perangkat) ---------- */
+function ttResolve(cl, wr, N, win, me) {
+  const best = new Array(N).fill(null);
+  for (const [k, t] of cl) {
+    const p = k.split(':'), q = Number(p[0]), s = Number(p[1]); if (!(q >= 0 && q < N && s >= 0 && s <= 3)) continue;
+    const b = best[q]; if (!b || t < b.t || (t === b.t && s < b.s)) best[q] = { s, t };
+  }
+  let rope = 0, cur = 0, done = false, winner = -1, combos = 0, consumed = -2, mine = 0; const pulls = [0, 0], hist = [];
+  for (let q = 0; q < N; q++) {
+    const b = best[q]; if (!b) break;
+    const team = b.s % 2, dir = team === 0 ? -1 : 1; let bonus = 0;
+    if (q > 0 && best[q - 1] && consumed !== q - 1) {
+      const p = best[q - 1];
+      if (p.s % 2 === team && p.s !== b.s && !wr.some((w) => w.s % 2 === team && w.t >= p.t && w.t <= b.t)) { bonus = 1; consumed = q; combos++; }
+    }
+    pulls[team] += 1 + bonus; if (b.s === me) mine++;
+    rope += dir * (1 + bonus); hist.push({ q, s: b.s, bonus }); cur = q + 1;
+    if (Math.abs(rope) >= win) { rope = dir * win; done = true; winner = team; break; }
+  }
+  if (!done && cur >= N) { done = true; winner = rope < 0 ? 0 : rope > 0 ? 1 : -1; }
+  return { rope, cur, done, winner, pulls, mine, hist, combos };
+}
+
+/* ---------- arena 3D ---------- */
+function buildTarikTambang() {
+  disposeArena();
+  const win = (TT && TT.win) || 5;
+  arena = new THREE.Group(); arena.position.set(AX, 0, TT ? TT.zoff : 0); scene.add(arena);
+  const mk = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; arena.add(m); return m; };
+  const gr = new THREE.Mesh(new THREE.PlaneGeometry(240, 150), grassMat); gr.rotation.x = -Math.PI / 2; gr.position.set(0, -0.01, -20); gr.receiveShadow = true; arena.add(gr);
+  const ft = canvasTex(1024, 256, (c, w, h) => {
+    for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? '#68ba4f' : '#5aa845'; c.fillRect((i * w) / 16, 0, w / 16, h); }
+    c.strokeStyle = '#ffffff'; c.lineWidth = 7; c.strokeRect(8, 8, w - 16, h - 16); c.beginPath(); c.moveTo(w / 2, 8); c.lineTo(w / 2, h - 8); c.stroke(); c.beginPath(); c.arc(w / 2, h / 2, 40, 0, TAU); c.stroke();
+  });
+  const field = new THREE.Mesh(new THREE.PlaneGeometry(40, 12), std(0xffffff, 0.95, 0, { map: ft })); field.rotation.x = -Math.PI / 2; field.position.set(0, 0.02, 0); field.receiveShadow = true; arena.add(field);
+  for (const [sx, col] of [[-1, 0xdc2626], [1, 0x2563eb]]) {
+    const zone = new THREE.Mesh(new THREE.PlaneGeometry(20, 12), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.13, depthWrite: false })); zone.rotation.x = -Math.PI / 2; zone.position.set(sx * 10, 0.035, 0); arena.add(zone);
+    const wx = sx * win * TT_STEP, line = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 12), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9 })); line.rotation.x = -Math.PI / 2; line.position.set(wx, 0.045, 0); arena.add(line);
+    for (const sz of [-6.3, 6.3]) { mk(new THREE.CylinderGeometry(0.07, 0.09, 3.6, 8), std(0xe5e7eb, 0.4, 0.6), wx, 1.8, sz); const fl = mk(new THREE.BoxGeometry(0.04, 0.7, 1.1), std(col, 0.6), wx, 3.1, sz + (sz > 0 ? -0.58 : 0.58)); fl.castShadow = false; }
+    const bun = [];
+    for (let i = 0; i < 11; i++) { const z = -6.3 + (i * 12.6) / 10, g = new THREE.BoxGeometry(0.05, 0.5, 0.42); setVC(g, [col, 0xfacc15, 0xffffff][i % 3]); gPlace(g, wx, 3.35 - Math.sin((i / 10) * Math.PI) * 0.5, z, 0, 0, 0); bun.push(g); }
+    const bm = mergedMesh(bun, std(0xffffff, 0.7, 0, { vertexColors: true, side: THREE.DoubleSide }), { cast: false }); if (bm) { bm.updateMatrix(); arena.add(bm); }
+  }
+  // tali + penanda posisi tali (pita)
+  const rt = canvasTex(64, 128, (c, w, h) => { c.fillStyle = '#c9a56a'; c.fillRect(0, 0, w, h); c.strokeStyle = '#7a5a30'; c.lineWidth = 8; for (let i = -2; i < 6; i++) { c.beginPath(); c.moveTo(0, i * 32); c.lineTo(w, i * 32 + 40); c.stroke(); } }, [3, 26]);
+  const rg = new THREE.Group(); rg.position.set(0, 1.05, 0); arena.add(rg);
+  const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 28, 12), std(0xffffff, 0.9, 0, { map: rt })); rope.rotation.z = Math.PI / 2; rope.castShadow = true; rg.add(rope);
+  const knot = (x) => { const k = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), std(0x8a6a3a, 0.9)); k.position.set(x, 0, 0); rg.add(k); };
+  [-6, -3.4, 3.4, 6].forEach(knot);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6), std(0xe5e7eb, 0.4, 0.6)); pole.position.set(0, 0.75, 0); rg.add(pole);
+  const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.45, 0.03), [0, 1, 2, 3, 4, 5].map((i) => std(i < 4 ? 0xffffff : 0xfacc15, 0.6)));
+  cloth.position.set(0.45, 1.3, 0); rg.add(cloth); const cloth2 = cloth.clone(); cloth2.scale.set(-1, 1, 1); cloth2.position.set(-0.45, 1.3, 0); rg.add(cloth2);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.55, 28), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.8, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.set(0, -1.0, 0); rg.add(ring);
+  // tribun + spanduk + lampu sorot lapangan
+  const seat = [0xdc2626, 0x2563eb, 0xfacc15];
+  for (let r = 0; r < 3; r++) mk(new THREE.BoxGeometry(30, 0.7, 1.4), std(seat[r], 0.7), 0, 0.35 + r * 0.7, -9.5 - r * 1.4);
+  const bt = canvasTex(1024, 192, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#dc2626'); g.addColorStop(0.5, '#7c3aed'); g.addColorStop(1, '#2563eb'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.strokeStyle = '#fff'; c.lineWidth = 10; rrect(c, 10, 10, w - 20, h - 20, 22); c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    fitText(c, 'CLASSMEETING · TARIK TAMBANG', w - 120, 90, 28, 900); c.fillText('CLASSMEETING · TARIK TAMBANG', w / 2, h / 2 + 4);
+  });
+  const banner = new THREE.Mesh(new THREE.PlaneGeometry(15, 2.8), new THREE.MeshBasicMaterial({ map: bt })); banner.position.set(0, 5.6, -12.5); arena.add(banner);
+  for (const sx of [-1, 1]) { mk(new THREE.CylinderGeometry(0.12, 0.16, 7.5, 8), std(0x334155, 0.5, 0.5), sx * 7.9, 3.75, -12.5); }
+  for (const sx of [-1, 1]) for (const sz of [-8, 8]) { mk(new THREE.CylinderGeometry(0.1, 0.14, 6.5, 8), std(0x334155, 0.5, 0.5), sx * 21, 3.25, sz); const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff1c9 })); lamp.position.set(sx * 21, 6.7, sz); arena.add(lamp); }
+  if (TT) { TT.ropeG = rg; TT.rings = []; for (let s = 0; s < 4; s++) { const r = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.78, 28), new THREE.MeshBasicMaterial({ color: TT_COL[s % 2], transparent: true, opacity: 0.85, side: THREE.DoubleSide })); r.rotation.x = -Math.PI / 2; r.position.set(TT_SLOTX[s], 0.06, -0.5); arena.add(r); TT.rings.push(r); } }
+}
+
+/* ---------- mulai pertandingan: roster dibekukan saat hitung mundur selesai ---------- */
+function ttHumans() {   // peserta manusia dalam room, sudah masuk sebelum mulai
+  const T = TT, list = [{ me: true, id: 'me', tj: T.tj, name: MP.name || ACC.u || 'Aku' }];
+  if (EX.room && MP.on) for (const [id, a] of MP.rem) if (a.alive && a.r === EX.rk && a.tj > 0 && a.k !== 1) list.push({ id, tj: a.tj, name: a.nm, a });
+  return list;
+}
+function ttStart() {
+  const T = TT; T.started = true; T.t0 = EX.room && EX.startAt > 0 ? EX.startAt : mpNow();
+  let list = ttHumans(); const lim = T.t0 + 1500;
+  const early = list.filter((h) => h.tj <= lim); const meIn = T.tj <= lim || early.every((h) => h.me);
+  list = (meIn ? early : early.filter((h) => !h.me)).sort((p, q) => p.tj - q.tj || String(p.name).localeCompare(String(q.name)));
+  if (!list.some((h) => h.me) && !list.length) list = [{ me: true, id: 'me', tj: T.tj, name: MP.name }];
+  const idx = list.findIndex((h) => h.me), g = idx >= 0 ? Math.floor(idx / 4) : 0;
+  T.me = idx >= 0 ? idx % 4 : -1; T.group = g; T.zoff = -g * TT_ZSEP; T.ro = list.slice(g * 4, g * 4 + 4);
+  T.humans = [null, null, null, null]; T.ro.forEach((h, s) => { T.humans[s] = h; });
+  T.host = T.ro.length ? !!T.ro[0].me : true;
+  arena.position.z = T.zoff; T.camT.set(AX, 0.9, T.zoff);
+  T.bd = {}; for (let s = 0; s < 4; s++) T.bd[s] = { q: -1, due: 0, spd: 0.8 + Math.random() * 0.45, fail: 0 };
+  for (let s = 0; s < 4; s++) if (!T.humans[s]) ttEnsureBot(s);
+  if (T.me < 0) { speak('Pertandingan sudah berjalan. Kamu menonton dulu ya.'); $('qbox').hidden = true; EX.freeze = true; }
+  else { const t = T.me % 2; speak('Kamu di tim ' + TT_TEAM[t] + '. Jawab benar paling cepat untuk menarik tali!'); }
+  ttSync(true);
+}
+function ttEnsureBot(s) {
+  const T = TT; if (T.bots[s] || !arena) return;
+  const b = makeBot(s, TT_BOTNAMES[(T.group * 4 + s) % TT_BOTNAMES.length], randLook(900 + T.group * 11 + s)); b.g.rotation.y = s % 2 === 0 ? Math.PI / 2 : -Math.PI / 2;
+  b.g.position.set(AX + TT_SLOTX[s], 0, T.zoff - 0.5); scene.add(b.g); T.bots[s] = b;
+  T.cleanup.push(() => { scene.remove(b.g); disposeAvatar(b.g); });
+}
+const ttIsBot = (s) => { const h = TT.humans[s]; return !h || (!h.me && h.a && !h.a.alive); };
+
+/* ---------- data klaim / salah (lokal + gabungan dari pemain lain) ---------- */
+const ttNowDs = () => Math.max(0, Math.round(((mpNow() - TT.t0) / 1000) * 10));
+const ttSec = () => Math.max(0, (mpNow() - TT.t0) / 1000);
+function ttPubStrings() {
+  const f = (a) => a.slice(-36).map((c) => c.q + '.' + c.s + '.' + c.t).join(',');
+  TT.pubC = f(TT.myC.concat(TT.host ? TT.botC : [])); TT.pubW = f(TT.myW.concat(TT.host ? TT.botW : [])); MP.ttDirty = true;
+}
+function ttAddClaim(q, s, t, mine) {
+  const T = TT, k = q + ':' + s, old = T.cl.get(k); if (old === undefined || t < old) T.cl.set(k, t);
+  (mine ? T.myC : T.botC).push({ q, s, t }); ttPubStrings();
+}
+function ttAddWrong(q, s, t, mine) {
+  const T = TT, key = q + '.' + s + '.' + t; if (!T.wrSeen.has(key)) { T.wrSeen.add(key); T.wr.push({ q, s, t }); }
+  (mine ? T.myW : T.botW).push({ q, s, t }); ttPubStrings();
+}
+function ttMerge() {
+  const T = TT; if (!EX.room) return;
+  for (let s = 0; s < 4; s++) {
+    const h = T.humans[s]; if (!h || h.me || !h.a) continue;
+    const a = h.a;
+    if (a.tc !== h.pc) { h.pc = a.tc; for (const e of (a.tc || '').split(',')) { const p = e.split('.'); if (p.length === 3) { const q = +p[0], sl = +p[1], t = +p[2]; if (q >= 0 && q < T.N && sl >= 0 && sl <= 3 && t >= 0) { const k = q + ':' + sl, o = T.cl.get(k); if (o === undefined || t < o) T.cl.set(k, t); } } } }
+    if (a.tw !== h.pw) { h.pw = a.tw; for (const e of (a.tw || '').split(',')) { const p = e.split('.'); if (p.length === 3) { const key = e; if (!T.wrSeen.has(key)) { T.wrSeen.add(key); T.wr.push({ q: +p[0], s: +p[1], t: +p[2] }); } } } }
+  }
+}
+function ttSync(first) {
+  const T = TT, rs = ttResolve(T.cl, T.wr, T.N, T.win, T.me); const prev = T.rs ? T.rs.hist.length : 0; T.rs = rs; EX.ok1 = rs.mine;
+  for (let i = prev; i < rs.hist.length; i++) ttOnPull(rs.hist[i]);
+  if (first || rs.cur !== T.shown) {
+    T.shown = rs.cur;
+    if (!rs.done && rs.cur < T.N && T.me >= 0) { EX.qi = rs.cur; showQ(); }
+  }
+  const sig = rs.rope + '|' + rs.cur + '|' + rs.pulls.join(',');
+  if (sig !== T.sig) { T.sig = sig; $('qRank').textContent = '🔴 ' + (rs.rope < 0 ? -rs.rope : 0) + ' ⟷ ' + (rs.rope > 0 ? rs.rope : 0) + ' 🔵 · batas ' + T.win; }
+  if (rs.done && !T.over) ttConclude();
+}
+function ttOnPull(h) {
+  const T = TT, team = h.s % 2, dir = team === 0 ? -1 : 1;
+  for (let s = 0; s < 4; s++) { T.pull[s] = s % 2 === team ? 1 + h.bonus * 0.6 : -0.5; }
+  const emo = h.bonus ? 2 : 3;
+  for (let s = 0; s < 4; s++) if (s % 2 === team && Math.random() < 0.75) ttBubble(s, emo);
+  if (h.s === T.me) speak(h.bonus ? 'Combo duo! Tarikan bonus!' : 'Benar! Kamu menarik tali.');
+  else if (h.s % 2 === T.me % 2 && T.me >= 0) speak('Temanmu menarik tali!');
+  else if (T.me >= 0) speak('Lawan menarik tali. Ayo semangat!');
+  T.msg = (h.bonus ? 'Combo Duo! ' : '') + 'Tim ' + TT_TEAM[team] + ' menarik tali.'; $('qMsg').textContent = T.msg; void dir;
+}
+function ttBubble(s, id) {
+  const T = TT;
+  if (s === T.me) { showBubble(player, id); T.myBub = { t: 0, d: 1.6 }; return; }
+  const b = T.bots[s] || (T.humans[s] && T.humans[s].a && T.humans[s].a.b); if (b && !b.emo) botEmoStart(b, id);
+}
+function ttAnswer(i) {
+  const T = TT; if (!T || !T.started || T.over || T.me < 0 || !T.rs) return;
+  const q = T.rs.cur, Q = EX.qs[q]; if (!Q) return;
+  const btn = document.querySelectorAll('#qOpts button')[i];
+  if (i === Q.a) { ttAddClaim(q, T.me, ttNowDs(), true); ttMerge(); ttSync(); }
+  else {
+    EX.wrong++; ttAddWrong(q, T.me, ttNowDs(), true);
+    if (btn) { btn.disabled = true; btn.classList.add('bad'); const qq = q; later(() => { if (TT && T.rs && T.rs.cur === qq && btn) { btn.disabled = false; btn.classList.remove('bad'); } }, 1500); }
+    $('qMsg').textContent = 'Belum tepat, tunggu sebentar ya. Hitung lagi pelan-pelan.'; speak('Belum tepat, tunggu sebentar ya.');
+  }
+}
+function ttBotTick() {
+  const T = TT; if (!T.host || T.over) return;
+  const q = T.rs.cur; if (q >= T.N) return; const now = ttSec(), base = { mudah: [6.5, 12], sedang: [4.8, 9.5], sulit: [4, 8] }[T.diff], skill = { mudah: 0.85, sedang: 0.78, sulit: 0.72 }[T.diff];
+  for (let s = 0; s < 4; s++) {
+    if (!ttIsBot(s)) continue; ttEnsureBot(s);
+    const b = T.bd[s];
+    if (b.q !== q) { b.q = q; b.due = now + (base[0] + Math.random() * (base[1] - base[0])) * b.spd + (q === 0 ? 2 : 0.6); b.fail = 0; }
+    if (now >= b.due) {
+      if (Math.random() < skill) ttAddClaim(q, s, ttNowDs(), false);
+      else { ttAddWrong(q, s, ttNowDs(), false); b.due = now + 1.8 + Math.random() * 2.2; }
+    }
+  }
+  if (T.botC.length || T.botW.length) { ttMerge(); ttSync(); }
+}
+
+/* ---------- frame: roster, bot, spring tali, posisi ---------- */
+function ttFrame(dt) {
+  const T = TT; if (!T || !arena) return;
+  if (!T.started) {
+    if (EX.cd <= 0 && !EX.hold && !EX.gate) ttStart();
+    else { player.position.set(AX + TT_SLOTX[0], 0, -0.5); player.rotation.y = Math.PI / 2; state.yaw = Math.PI / 2; return; }
+  }
+  if (!T.over) {
+    const first = T.ro.find((h) => h.me || (h.a && h.a.alive)); T.host = !T.ro.length || !!(first && first.me);   // tuan rumah bot = peserta pertama yang masih hidup
+    for (let s = 0; s < 4; s++) if (ttIsBot(s)) ttEnsureBot(s);
+    ttMerge(); ttBotTick(); ttSync();
+  }
+  const target = (T.rs ? T.rs.rope : 0) * TT_STEP, acc = (target - T.ropeX) * 85 - T.ropeV * 13;
+  T.ropeV += acc * dt; T.ropeX += T.ropeV * dt;
+  T.ropeG.position.x = T.ropeX;
+  for (let s = 0; s < 4; s++) { T.rings[s].position.x = TT_SLOTX[s] + T.ropeX; T.pull[s] += (0 - T.pull[s]) * Math.min(1, dt * 3.2); }
+  const px = AX + (T.me >= 0 ? TT_SLOTX[T.me] + T.ropeX : 0), pz = T.zoff + (T.me >= 0 ? -0.5 : 4.5);
+  const face = T.me >= 0 ? (T.me % 2 === 0 ? Math.PI / 2 : -Math.PI / 2) : 0;
+  player.position.set(px, 0, pz); state.speed = 0; state.yaw = face; state.dirX = Math.sin(face); state.dirZ = Math.cos(face); player.rotation.y = face;
+  for (let s = 0; s < 4; s++) { const b = T.bots[s]; if (b) { b.g.position.x = AX + TT_SLOTX[s] + T.ropeX; b.g.position.z = T.zoff - 0.5; } }
+  T.camT.x += (AX + T.ropeX * 0.35 - T.camT.x) * Math.min(1, dt * 3);
+  if (T.over) T.tover += dt;
+}
+const ttAvOf = (s) => {   // bagian tubuh avatar untuk slot s
+  const T = TT;
+  if (s === T.me) return { rg: rig, aL: P.armL, aR: P.armR, lL: P.legL, lR: P.legR, sL: P.shinL, sR: P.shinR, root: player, mine: true };
+  const b = T.bots[s] || (T.humans[s] && T.humans[s].a && T.humans[s].a.b);
+  return b ? { rg: b.rg, aL: b.arms[0], aR: b.arms[1], lL: b.legs[0], lR: b.legs[1], sL: b.shins[0], sR: b.shins[1], root: b.g, b } : null;
+};
+function ttPose(dt) {
+  const T = TT; if (!T || !T.started || !arena) return;
+  const w = T.rs && T.rs.done ? T.rs.winner : -2;
+  for (let s = 0; s < 4; s++) {
+    const v = ttAvOf(s); if (!v) continue;
+    if (v.b && v.b.emo) botEmoPose(v.b, dt);
+    const team = s % 2, pull = T.pull[s], win = w === team, lose = w >= 0 && w !== team, draw = w === -1, tt = performance.now() / 1000;
+    const hold = lose ? 0.12 : 0.34, lean = -(hold + 0.28 * Math.max(0, pull)) + (win ? 0.2 : 0);
+    v.rg.rotation.x = lean; v.rg.position.y = win ? Math.abs(Math.sin(tt * 7 + s)) * 0.22 : 0;
+    const fx = Math.max(0, pull) * 0.35, tug = Math.sin(tt * (3 + s * 0.3)) * 0.05;
+    if (win || draw) { v.aL.rotation.x = v.aR.rotation.x = -2.7; }
+    else if (lose) { v.aL.rotation.x = v.aR.rotation.x = -0.3; }
+    else { v.aL.rotation.x = -1.2 - fx + tug; v.aR.rotation.x = -1.2 - fx - tug; }
+    v.lL.rotation.x = -0.45 - fx * 0.5; v.lR.rotation.x = 0.5 + fx * 0.6; v.sL.rotation.x = 0.3; v.sR.rotation.x = 0.25 + fx * 0.5;
+  }
+  if (T.myBub) { T.myBub.t += dt; const b = player.userData.ebub; if (b) { const e = Math.min(1, T.myBub.t / 0.2, (T.myBub.d - T.myBub.t) / 0.25); const k = 1.1 * Math.max(0.01, e); b.scale.set(k, k, 1); } if (T.myBub.t >= T.myBub.d) { hideBubble(player); T.myBub = null; } }
+}
+function ttConclude() {
+  const T = TT, rs = T.rs; T.over = true; T.tover = 0; EX.fin = true; EX.freeze = true;
+  const mt = T.me >= 0 ? T.me % 2 : -1, tot = rs.pulls[0] + rs.pulls[1];
+  T.score = mt < 0 ? 0 : Math.round((100 * rs.pulls[mt]) / Math.max(1, tot));
+  const rank = mt < 0 ? 0 : rs.winner === -1 || rs.winner === mt ? 1 : 2;
+  for (let s = 0; s < 4; s++) if (rs.winner >= 0 && s % 2 === rs.winner) ttBubble(s, 2); else if (rs.winner >= 0) ttBubble(s, 5);
+  speak(rs.winner === -1 ? 'Pertandingan seri. Kerja bagus!' : mt === rs.winner ? 'Tim kamu menang! Hebat!' : mt < 0 ? 'Tim ' + TT_TEAM[rs.winner] + ' menang.' : 'Tim ' + TT_TEAM[rs.winner] + ' menang. Kamu sudah berjuang, ayo coba lagi!');
+  $('qMsg').textContent = rs.winner === -1 ? 'Seri!' : 'Tim ' + TT_TEAM[rs.winner] + ' menang!';
+  later(() => showResult(rank), 3200);
+}
+function ttResultText() {
+  const T = TT, rs = T.rs, mt = T.me >= 0 ? T.me % 2 : -1;
+  $('resT').textContent = rs.winner === -1 ? '🤝 Seri! Kerja bagus kedua tim!' : (mt === rs.winner ? '🏆 Timmu menang! ' : mt < 0 ? '' : '💪 Tim lawan menang, kamu hebat sudah berjuang! ') + 'Tim ' + TT_TEAM[rs.winner] + ' menang' + (mt === rs.winner ? '!' : '.');
+  $('resS').textContent = 'Skor timmu: ' + T.score + ' dari 100. Tarikan tim 🔴 ' + rs.pulls[0] + ' dan 🔵 ' + rs.pulls[1] + ' (bonus Combo Duo ' + rs.combos + ' kali). Soal yang kamu jawab benar paling cepat: ' + rs.mine + ' dari ' + rs.cur + '. Salah: ' + EX.wrong + ' kali.';
+}
+function ttCleanup() {
+  if (!TT) return; for (const f of TT.cleanup) { try { f(); } catch (e) { /* abaikan */ } }
+  TT = null; MP.ttDirty = true;
+}
+function ttNew(cfg, room) {
+  return { win: cfg.win, diff: cfg.diff, N: EX.qs.length, room, started: false, over: false, t0: 0, tj: Math.round(mpNow()), me: -1, group: 0, zoff: 0, ro: null, humans: [null, null, null, null], host: true,
+    bots: [null, null, null, null], bd: {}, cl: new Map(), wr: [], wrSeen: new Set(), myC: [], myW: [], botC: [], botW: [], pubC: '', pubW: '', rs: null, shown: -1, sig: '',
+    pull: [0, 0, 0, 0], ropeX: 0, ropeV: 0, ropeG: null, rings: [], camT: new THREE.Vector3(AX, 0.9, 0), cleanup: [], myBub: null, score: 0, tover: 0, msg: '' };
+}
+/* ---------- panel guru: pengaturan Tarik Tambang ---------- */
+function ttReadCfg() {
+  const total = Number($('supTTN').value) || 10; let plus = Math.max(0, Math.min(total, Number($('supTTP').value) || 0));
+  return { total, plus, minus: total - plus, diff: $('supTTD').value, win: Number($('supTTW').value) === 4 ? 4 : 5 };
+}
+function ttUiSync() {
+  const on = $('supMode').value === 'tarik_tambang';
+  $('supTT').hidden = !on; $('supN').parentElement.hidden = on;
+}
+function ttBalance(src) {   // jumlah (+) dan (-) selalu sama dengan total soal
+  const total = Number($('supTTN').value) || 10; let p = Number($('supTTP').value), m = Number($('supTTM').value);
+  p = Number.isFinite(p) ? p : 0; m = Number.isFinite(m) ? m : 0;
+  if (src === 'm') { m = Math.max(0, Math.min(total, m)); p = total - m; } else { p = Math.max(0, Math.min(total, p)); m = total - p; }
+  $('supTTP').value = p; $('supTTM').value = m;
+}
+$('supMode').addEventListener('change', ttUiSync);
+$('supTTN').addEventListener('change', () => ttBalance('p'));
+$('supTTP').addEventListener('input', () => ttBalance('p'));
+$('supTTM').addEventListener('input', () => ttBalance('m'));
+ttBalance('p'); ttUiSync();
 
 
 /* =====================================================================
@@ -2601,7 +3235,7 @@ addEventListener('keydown', (e) => {
   const d = KEYMAP[e.code];
   if (d) { kb[d] = true; e.preventDefault(); return; }
   if (e.target && e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return;
-  if (/^Digit[1-4]$/.test(e.code)) goLab(Number(e.code.slice(5)) - 1);
+  if (/^Digit[1-5]$/.test(e.code)) goLab(Number(e.code.slice(5)) - 1);
   else if (e.code === 'KeyN') toggleVoice();
   else if (e.code === 'KeyC') toggleContrast();
   else if ((e.code === 'Space' || e.code === 'Enter') && nearLab >= 0 && !EX.on) { openPanel(nearLab); e.preventDefault(); }
@@ -2625,18 +3259,21 @@ document.querySelectorAll('#labs button[data-lab]').forEach((b) => b.addEventLis
 function clampX(x) { return Math.max(BOUNDS.minX, Math.min(BOUNDS.maxX, x)); }
 function clampZ(z) { return Math.max(BOUNDS.minZ, Math.min(BOUNDS.maxZ, z)); }
 function walkTo(x, z) {
+  if (SIT) standUp();
+  let sitI = -1;
+  if (!(CCTV.on || EX.on)) for (let i = 0; i < W_BENCH.length; i++) if (Math.hypot(x - W_BENCH[i][0], z - W_BENCH[i][1]) < 1.6) { sitI = i; x = W_BENCH[i][0] + Math.sin(W_BENCH[i][2]) * 0.95; z = W_BENCH[i][1] + Math.cos(W_BENCH[i][2]) * 0.95; break; }
   const T = (CCTV.on || EX.on) ? { x: clampX(x), z: clampZ(z) } : freeTarget(clampX(x), clampZ(z));
   const rt = (CCTV.on || EX.on) ? [[T.x, T.z]] : planRoute(player.position.x, player.position.z, T.x, T.z);
-  auto = { x: rt[0][0], z: rt[0][1], rest: rt.slice(1) };
+  auto = { x: rt[0][0], z: rt[0][1], rest: rt.slice(1) }; if (sitI >= 0) auto.sit = sitI;
   marker.position.set(T.x, 0.1, T.z); marker.visible = true;
 }
 function goLab(i) {
-  if (!started || EX.on || i < 0 || i > 3) return;
+  if (!started || EX.on || i < 0 || i > 4) return;
   closePanel(false);
   dismissed = -1;
   const d = LABS[i];
   walkTo(d.ax, d.az);
-  speak(`Berjalan menuju ${d.n === 4 ? '' : 'Lab ' + d.n + '. '}${d.title}.`);
+  speak(`Berjalan menuju ${d.n >= 4 ? '' : 'Lab ' + d.n + '. '}${d.title}.`);
 }
 
 const ray = new THREE.Raycaster();
@@ -2798,7 +3435,7 @@ const DEFAULT_QUESTIONS = {
     Qn('Di Wi-Fi umum, kita hindari …', 'Membaca berita', 'Login ke akun penting', 'Melihat cuaca', 1)
   ]
 };
-const LAB_NAME = { 1: 'Lab 1 · Hardware & Perakitan PC', 2: 'Lab 2 · Aplikasi Perkantoran & Desain', 3: 'Lab 3 · Jaringan & Keamanan Digital', 4: 'Taman · Lomba Kelas Campuran' };
+const LAB_NAME = { 1: 'Lab 1 · Hardware & Perakitan PC', 2: 'Lab 2 · Aplikasi Perkantoran & Desain', 3: 'Lab 3 · Jaringan & Keamanan Digital', 4: 'Taman · Lomba Kelas Campuran', 5: 'Gedung Event · Classmeeting' };
 const LSKEY = 'asesmen3d.v2', LSKEY_OLD = 'asesmen3d.v1';
 const MAX_Q = 30, COUNTS = [5, 10, 15, 20, 25, 30], QMAX = 7900;   // QMAX: batas panjang JSON soal yang aman untuk aturan database
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -2829,12 +3466,12 @@ const shuf = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.r
 /* Ambil soal HANYA dari bank gedung yang dipilih (labId 1-3). Taman (4) = campuran acak seimbang dari Lab 1, 2, 3. */
 function pickQuestions(labId, want) {
   const lab = Number(labId);
-  if (!(lab >= 1 && lab <= 4)) return [];
+  if (!(lab >= 1 && lab <= 5)) return [];
   let cnt = want === undefined ? CFG.count : Number(want);
   cnt = cnt > 0 ? Math.min(cnt, MAX_Q) : MAX_Q;
-  const mix = CFG.shuffle || lab === 4;
+  const mix = CFG.shuffle || lab >= 4;
   let chosen;
-  if (lab === 4) {
+  if (lab >= 4) {
     const pools = [1, 2, 3].map((l) => shuf(CFG.bank[l].filter(validQ)));
     chosen = []; let i = (Math.random() * 3) | 0;
     while (chosen.length < cnt && pools.some((p) => p.length)) { const p = pools[i % 3]; if (p.length) chosen.push(p.shift()); i++; }
@@ -2876,7 +3513,7 @@ const LCOL = [0xdc2626, 0x2563eb, 0x16a34a], LTXT = ['A', 'B', 'C'];
 const NAMES = ['Adi', 'Bima', 'Citra', 'Dewi', 'Eko', 'Fitri', 'Gilang', 'Hana', 'Indra', 'Joko', 'Kirana', 'Lutfi', 'Maya', 'Nando', 'Putri'];
 const BOUNDS0 = Object.assign({}, BOUNDS);
 const EX = { on: false, freeze: false, mode: '', lab: 0, qs: [], qi: 0, ok1: 0, wrong: 0, tried: false, fin: false, bots: [], anim: [], planks: {},
-  hop: 0, pod: null, atm: null, gate: '', gn: -1, gs: 0, slip: 0, lock: null, rt: 0, cd: 0, tk: 0, over: false, rk: '', again: false, jump: null, fx: [], zs: '', zt: 0, zw: 0, zb: [], zm: [], spec: false, room: false, hold: false, cs: 0, kt: null, kf: false };
+  hop: 0, pod: null, atm: null, startAt: 0, gate: '', gn: -1, gs: 0, slip: 0, lock: null, rt: 0, cd: 0, tk: 0, over: false, rk: '', again: false, jump: null, fx: [], zs: '', zt: 0, zw: 0, zb: [], zm: [], spec: false, room: false, hold: false, cs: 0, kt: null, kf: false };
 let arena = null, tag = null, pendingLab = 0;
 const zg = (k) => -k * SP - 8;                       // garis gerbang soal ke-k
 const KLEN = 120;                                    // panjang lintasan Lomba Ketik
@@ -2994,6 +3631,16 @@ function atmFrame(dt) {
   if (f.clouds) for (const c of f.clouds) { c.sp.position.x += c.v * dt; if (c.sp.position.x > 62) c.sp.position.x = -62; }
 }
 
+function camAvoid(v) {   // kamera tidak masuk ke dalam gedung / monumen besar
+  for (const o of COLL) {
+    if (o.k !== 'o' || o.hw < 2.4) continue;
+    const dx = v.x - o.x, dz = v.z - o.z, lx = dx * o.c - dz * o.s, lz = dx * o.s + dz * o.c, hx = o.hw + 0.9, hz = o.hd + 0.9;
+    if (Math.abs(lx) < hx && Math.abs(lz) < hz) {
+      let nx = lx, nz = lz; if (hx - Math.abs(lx) < hz - Math.abs(lz)) nx = (lx < 0 ? -1 : 1) * hx; else nz = (lz < 0 ? -1 : 1) * hz;
+      v.x = o.x + nx * o.c + nz * o.s; v.z = o.z - nx * o.s + nz * o.c;
+    }
+  }
+}
 function disposeArena() {
   EX.fx = []; EX.jump = null; EX.zb = []; EX.zm = [];
   if (!arena) return;
@@ -3161,7 +3808,7 @@ function splash(lx, lz) {
 window.addEventListener('asesmen:masuk-lab', (e) => {
   pendingLab = e.detail.lab; closePanel(true);
   $('modeTitle').textContent = 'Pilih mode: ' + e.detail.judul; $('modeBox').hidden = false;
-  speak('Pilih mode ujian. Ada tujuh pilihan, semua dimainkan bersama teman sekelas.'); $('mLari').focus();
+  speak('Pilih mode ujian. Ada delapan pilihan, semua dimainkan bersama teman sekelas.'); $('mLari').focus();
 });
 $('modeBox').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
@@ -3170,20 +3817,24 @@ $('modeBox').addEventListener('click', (e) => {
 const placeQ = () => { $('qbox').style.top = (document.querySelector('.hud .row').getBoundingClientRect().bottom + 8) + 'px'; };
 addEventListener('resize', () => { if (EX.on) placeQ(); });
 function beginExam(lab, mode, opt) {   // opt = { qs, rk, startAt } untuk ujian room dari guru
-  lab = Number(lab); if (!(lab >= 1 && lab <= 4)) return;   // wajib ID gedung yang valid
-  const joined = opt ? opt.qs : mpRaceQs(lab, mode), qs = joined || (mode === 'ketik' ? pickTyping(3) : pickQuestions(lab));
+  lab = Number(lab); if (!(lab >= 1 && lab <= 5)) return;   // wajib ID gedung yang valid
+  ttCleanup();
+  const tt0 = mode === 'tarik_tambang', joined = opt ? opt.qs : (tt0 ? null : mpRaceQs(lab, mode)), ttCfg = tt0 ? (opt && opt.tt ? opt.tt : parseTT('')) : null;
+  const qs = joined || (tt0 ? generateMathQuestions(ttCfg) : mode === 'ketik' ? pickTyping(3) : pickQuestions(lab));
   if (!qs.length) { speak('Belum ada soal. Guru bisa menambah soal di Pengaturan Ujian.'); return; }
   Object.assign(EX, { on: true, mode, lab, qs, qi: 0, ok1: 0, wrong: 0, tried: false, fin: false, over: false, anim: [], planks: {}, hop: 0, slip: 0,
     lock: null, rt: 0, tk: EX.tk + 1, jump: null, fx: [], zs: '', spec: false, room: !!opt, cs: 0, kt: mode === 'ketik' ? ktNew(qs) : null, kf: false,
     cd: mode === 'tenang' ? 0 : (opt && opt.startAt ? Math.max(2.5, (opt.startAt - mpNow()) / 1000) : (opt ? 9999 : 2.5)),
-    hold: !!opt && mode !== 'tenang', gate: opt ? (opt.startAt > 0 ? 'count' : 'wait') : '', gn: -1, gs: 0, freeze: mode === 'tenang' || mode === 'ketik' || (!!opt && mode !== 'tenang') });
+    hold: !!opt && mode !== 'tenang', gate: opt ? (opt.startAt > 0 ? 'count' : 'wait') : '', gn: -1, gs: 0, freeze: mode === 'tenang' || mode === 'ketik' || mode === 'tarik_tambang' || (!!opt && mode !== 'tenang'), startAt: opt && opt.startAt > 0 ? opt.startAt : 0 });
   auto = null; marker.visible = false;
-  EX.rk = mode === 'tenang' ? '' : (opt ? opt.rk : lab + '-' + mode); if (EX.rk && !joined) mpRaceSet(lab, mode, qs);
+  if (tt0) TT = ttNew(ttCfg, !!opt);
+  EX.rk = mode === 'tenang' || (tt0 && !opt) ? '' : (opt ? opt.rk : lab + '-' + mode); if (EX.rk && !joined) mpRaceSet(lab, mode, qs);
   fade(() => {
     document.body.classList.add('inexam'); document.body.classList.toggle('calm', mode === 'tenang'); document.body.classList.toggle('gate', !!EX.gate);
     if (mode !== 'tenang') {
-      buildArena(); arenaAtmos(mode);
-      if (mode === 'zona') Object.assign(BOUNDS, { minX: AX - 12, maxX: AX + 12, minZ: ZZ - 6, maxZ: 12 });
+      if (tt0) buildTarikTambang(); else { buildArena(); arenaAtmos(mode); }
+      if (tt0) Object.assign(BOUNDS, { minX: AX - 40, maxX: AX + 40, minZ: -80, maxZ: 40 });
+      else if (mode === 'zona') Object.assign(BOUNDS, { minX: AX - 12, maxX: AX + 12, minZ: ZZ - 6, maxZ: 12 });
       else Object.assign(BOUNDS, { minX: AX - 9.8, maxX: AX + 9.8, minZ: zfin() - 9, maxZ: 12 });
       player.position.set(AX + (mode === 'ketik' ? ketikLane() : 0), 0, 5.2); state.yaw = Math.PI; state.dirX = 0; state.dirZ = -1; state.speed = 0; player.rotation.y = Math.PI;
       CAMR.yaw = 0; CAMR.pitch = CAMR.p0; snapCam();
@@ -3197,7 +3848,8 @@ function readQ() { if (EX.gate) return; const q = EX.qs[EX.qi]; if (q && EX.mode
 const HINT = { tenang: 'Pilih satu jawaban. Santai saja, tidak ada waktu.', lari: 'Lari ke gerbang jawabanmu, atau sentuh pilihan A B C.',
   jembatan: 'Pilih jawaban untuk membangun jembatan.', pulau: 'Lompati batu pijakan jawabanmu!', menara: 'Jawab benar untuk naik tangga ke puncak!',
   zona: 'Lari ke zona jawabanmu sebelum waktu habis!',
-  ketik: 'Ketik sesuai teks. Huruf biru = benar, merah = salah. Hapus lalu betulkan.' };
+  ketik: 'Ketik sesuai teks. Huruf biru = benar, merah = salah. Hapus lalu betulkan.',
+  tarik_tambang: 'Jawab hitung paling cepat untuk menarik tali timmu. Salah pilih, tombol berhenti sebentar.' };
 /* ---------- gerbang mulai serentak: tunggu guru menekan Mulai, lalu hitung mundur bersama ---------- */
 function gateShow(sub, num, cls) {
   $('cdOv').hidden = false; $('cdSub').textContent = sub; const n = $('cdNum'); n.textContent = num; n.className = '';
@@ -3251,6 +3903,7 @@ $('qOpts').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b || b.disabled || !EX.on || EX.over || EX.fin || EX.gate) return;
   const i = Number(b.dataset.i);
   if (EX.mode === 'tenang') answer(i);
+  else if (EX.mode === 'tarik_tambang') ttAnswer(i);
   else if (EX.mode === 'zona') { if (EX.zs === 'think') walkTo(AX + ZX[i], ZZ + 1.2); }
   else if (EX.qi < EX.qs.length && !EX.jump) walkTo(AX + LX[i], zg(EX.qi) - 1.2);
 });
@@ -3364,7 +4017,7 @@ function finishRun(rank0) {
   const rank = rank0 || 1 + EX.bots.filter((b) => b.fin).length + mpFin();
   speak('Selesai! Hebat!'); later(() => showResult(rank), 1800);
 }
-const exScore = () => (EX.mode === 'ketik' && EX.kt ? Math.round((100 * EX.kt.ok) / Math.max(1, EX.kt.keys)) : Math.round((EX.ok1 / Math.max(1, EX.qs.length)) * 100));
+const exScore = () => (EX.mode === 'tarik_tambang' && TT ? TT.score | 0 : EX.mode === 'ketik' && EX.kt ? Math.round((100 * EX.kt.ok) / Math.max(1, EX.kt.keys)) : Math.round((EX.ok1 / Math.max(1, EX.qs.length)) * 100));
 /* ---------- podium juara 1-2-3 (muncul di arena setelah ujian selesai) ---------- */
 const POD_H = [1.5, 1.05, 0.7], POD_X = [0, -2.2, 2.2], POD_C = [0xf5b800, 0xcbd5e1, 0xcd7f32], POD_Y0 = 0.12;
 function podiumList(rank) {   // klasemen: pesaing diurutkan, lalu pemain disisipkan di peringkatnya
@@ -3377,7 +4030,7 @@ function podiumList(rank) {   // klasemen: pesaing diurutkan, lalu pemain disisi
   return { all: o, pending };
 }
 function podiumBuild(rank) {
-  if (!arena || EX.mode === 'tenang' || !rank) return null;
+  if (!arena || EX.mode === 'tenang' || EX.mode === 'tarik_tambang' || !rank) return null;
   const { all, pending } = podiumList(rank), pos = player.position, yaw = CAMR.yaw, fx = -Math.sin(yaw), fz = -Math.cos(yaw);
   const by = EX.mode === 'menara' ? gy(pos.z) : 0, pod = new THREE.Group();
   pod.position.set(pos.x - AX + fx * 7, by, pos.z + fz * 7); pod.rotation.y = yaw; arena.add(pod);
@@ -3440,9 +4093,11 @@ function showResult(rank) {
   if (kz) { const el = ((EX.kt.t1 || performance.now()) - EX.kt.t0) / 60000; wpm = Math.round(EX.kt.ok / 5 / Math.max(el, 0.05)); wr = EX.kt.keys - EX.kt.ok; }
   $('resS').textContent = kz ? 'Nilai akhir: ' + sc + ' dari 100 (akurasi ketikan). Kecepatan: ' + wpm + ' kata per menit. Salah ketik: ' + wr + ' kali. ' + st
     : 'Nilai akhir: ' + sc + ' dari 100. Benar langsung: ' + EX.ok1 + ' dari ' + N + ' soal. Salah atau terpeleset: ' + EX.wrong + ' kali. ' + st;
+  if (EX.mode === 'tarik_tambang' && TT && TT.rs) ttResultText();
   if (WINMSG) $('resS').textContent += ' ' + WINMSG;
   $('resPod').hidden = !pod; $('resPod').textContent = pod ? pod.txt : '';
   $('resPts').textContent = PTS.P > 1 && EX.mode !== 'tenang' ? '⭐ Poin ujian ini: +' + PTS.add + ' (juara ' + rank + ' dari ' + PTS.P + ' siswa). Total poinmu: ' + PTS.tot + '.' : '⭐ Poin hanya diberikan di lomba yang punya lawan. Total poinmu: ' + PTS.tot + '.';
+  if (EX.mode === 'tarik_tambang' && TT && TT.me >= 0) $('resPts').textContent = '⭐ Poin pertandingan: +' + PTS.add + ' (menang 30, seri 15, ikut serta 10). Total poinmu: ' + PTS.tot + '.';
   $('res').classList.toggle('peek', !!pod); $('resPeek').hidden = !pod; if (pod) $('resPeek').textContent = '📋 Tampilkan Hasil & Poin';
   $('res').hidden = false; $('qbox').hidden = true; ($('res').classList.contains('peek') ? $('resPeek') : $('resAgain')).focus();
   speak((kz ? 'Lomba ketik selesai. Nilaimu ' + sc + '. Kecepatan ' + wpm + ' kata per menit. ' + (rank ? 'Kamu juara ke ' + rank + '. ' : '') + 'Hebat!'
@@ -3457,12 +4112,13 @@ function exitExam() {
   fade(() => {
     EX.on = false; EX.freeze = false; EX.fin = false; EX.rk = ''; EX.gate = ''; $('cdOv').hidden = true; document.body.classList.remove('gate'); Object.assign(BOUNDS, BOUNDS0);
     if (tag) { player.remove(tag); tag = null; }
+    ttCleanup(); $('qRank').textContent = '';
     disposeArena();
     rig.rotation.set(0, 0, 0); P.armL.rotation.x = P.armR.rotation.x = 0;
     { const dd = LABS[lab - 1]; player.position.set(dd.ax, 0, dd.az); state.yaw = dd.face; state.dirX = Math.sin(dd.face); state.dirZ = Math.cos(dd.face); state.speed = 0; player.rotation.y = dd.face; }
     dismissed = lab - 1; auto = null; marker.visible = false;
     $('calmBg').hidden = true; document.body.classList.remove('inexam', 'calm', 'ketik'); $('kIn').blur();
-    CAMR.yaw = LABS[lab - 1].face + Math.PI; CAMR.pitch = CAMR.p0; snapCam(); speak('Kamu kembali berdiri di depan ' + (lab === 4 ? 'gerbang tantangan.' : 'Lab ' + lab + '.'));
+    CAMR.yaw = LABS[lab - 1].face + Math.PI; CAMR.pitch = CAMR.p0; snapCam(); speak('Kamu kembali berdiri di depan ' + (lab >= 4 ? 'gerbang tantangan.' : 'Lab ' + lab + '.'));
   });
 }
 
@@ -3578,6 +4234,7 @@ function exFrame(dt) {
   }
   if (zona) zonaFrame(dt);
   else if (EX.mode === 'ketik') ketikFrame(dt);
+  else if (EX.mode === 'tarik_tambang') ttFrame(dt);
   else {
     if (!EX.fin && !EX.jump) {
       if (EX.qi < N && pos.z <= zg(EX.qi)) { const x = pos.x - AX; judge(x < -3.3 ? 0 : x > 3.3 ? 2 : 1, EX.qi); }
@@ -3746,13 +4403,16 @@ async function mpConnect() {
   D.onValue(D.ref(db, 'scores'), (s) => sbSet(s.val()));
 }
 function mpState() {
+  const o = mpState0(); if (TT && TT.room && EX.on && EX.mode === 'tarik_tambang') { o.tj = TT.tj; o.tc = TT.pubC; o.tw = TT.pubW; } return o;
+}
+function mpState0() {
   const p = player.position;
   return { n: MP.name, k: ACC.role === 'admin' ? 1 : 0, x: r2(Math.max(-900, Math.min(900, p.x))), z: r2(Math.max(-900, Math.min(900, p.z))), y: r2(Math.atan2(Math.sin(state.yaw), Math.cos(state.yaw))), m: state.speed > 0.5 ? 1 : 0,
     c: MP.col, r: myR(), f: !!EX.fin, l: lookCode(LOOK), e: MP.e, s: myR() ? EX.ok1 : 0, t: MP.D.serverTimestamp() };
 }
 function mpPush() {
   if (CCTV.on) return;
-  const p = player.position; MP.tx = 0; MP.lx = p.x; MP.lz = p.z; MP.lr = myR(); MP.lf = !!EX.fin; MP.lm = state.speed > 0.5 ? 1 : 0; MP.ls = myR() ? EX.ok1 : 0;
+  const p = player.position; MP.tx = 0; MP.lx = p.x; MP.lz = p.z; MP.lr = myR(); MP.lf = !!EX.fin; MP.lm = state.speed > 0.5 ? 1 : 0; MP.ls = myR() ? EX.ok1 : 0; MP.ttDirty = false;
   MP.D.set(MP.me, mpState()).catch(() => {});
 }
 function mpPlayers(snap) {
@@ -3775,6 +4435,7 @@ function mpPlayers(snap) {
     }
     a.tx = cl(d.x); a.tz = cl(d.z); a.ty = Number(d.y) || 0; a.m = d.m ? 1 : 0;
     a.r = typeof d.r === 'string' ? d.r.slice(0, 12) : ''; a.f = !!d.f; a.s = Number(d.s) || 0; a.t = Number(d.t) || 0;
+    a.tj = Number(d.tj) || 0; a.tc = typeof d.tc === 'string' ? d.tc.slice(0, 420) : ''; a.tw = typeof d.tw === 'string' ? d.tw.slice(0, 420) : '';
     if (Number.isFinite(d.e) && d.e !== a.e) { a.e = d.e; const eid = d.e % 10; if (eid >= 1 && eid <= 6 && a.b) botEmoStart(a.b, eid); }   // emoticon teman
   }
   for (const [id, a] of MP.rem) {
@@ -3820,7 +4481,7 @@ function mpFrame(dt) {
   if (MP.on) {
     MP.tx += dt;
     const p = player.position, mv = state.speed > 0.5 ? 1 : 0;
-    const moved = Math.hypot(p.x - MP.lx, p.z - MP.lz) > 0.06 || myR() !== MP.lr || !!EX.fin !== MP.lf || mv !== MP.lm || (myR() && EX.ok1 !== MP.ls);
+    const moved = Math.hypot(p.x - MP.lx, p.z - MP.lz) > 0.06 || myR() !== MP.lr || !!EX.fin !== MP.lf || mv !== MP.lm || (myR() && EX.ok1 !== MP.ls) || !!MP.ttDirty;
     if ((moved && MP.tx > 0.12) || MP.tx > 4) mpPush();
     MP.ct -= dt; if (MP.ct <= 0) { MP.ct = 2; mpChipUpdate(); }
   }
@@ -4169,7 +4830,7 @@ $('wcOut').addEventListener('click', () => { $('welcome').hidden = true; $('star
 
 /* ---------- kode room serentak ---------- */
 MP.ar = null; MP.seen = 0; MP.pending = false; MP.code = '';
-const ROOM_MODES = ['lari', 'jembatan', 'pulau', 'menara', 'zona', 'tenang', 'ketik'];
+const ROOM_MODES = ['lari', 'jembatan', 'pulau', 'menara', 'zona', 'tenang', 'ketik', 'tarik_tambang'];
 function sanitizeQs(arr) {
   if (!Array.isArray(arr) || !arr.length) return null;
   try {
@@ -4188,14 +4849,15 @@ function roomChanged(ar) {
 }
 addEventListener('storage', (e) => { if (e.key === LSROOM) { try { roomChanged(JSON.parse(e.newValue || 'null')); } catch (err) { /* abaikan */ } } });
 function genCode() { const al = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', a = new Uint8Array(5); (window.crypto || { getRandomValues: (x) => x.map(() => (Math.random() * 256) | 0) }).getRandomValues(a); return [...a].map((b) => al[b % al.length]).join(''); }
-async function roomCreate(lab, mode, n, practice, ktext) {
+async function roomCreate(lab, mode, n, practice, ktext, ttc) {
   lab = Number(lab); n = Number(n);
-  if (!ROOM_MODES.includes(mode) || !(lab >= 1 && lab <= 4)) return { err: 'Pilihan room tidak valid.' };
+  if (!ROOM_MODES.includes(mode) || !(lab >= 1 && lab <= 5)) return { err: 'Pilihan room tidak valid.' };
   if (!COUNTS.includes(n)) n = 10;
-  const code = genCode(), qs = mode === 'ketik' ? pickTyping(n, ktext) : pickQuestions(lab, n);   // hanya soal milik gedung/lab yang dipilih
+  const code = genCode(), qs = mode === 'tarik_tambang' ? generateMathQuestions(ttc || {}) : mode === 'ketik' ? pickTyping(n, ktext) : pickQuestions(lab, n);   // hanya soal milik gedung/lab yang dipilih
   if (!qs.length) return { err: 'Belum ada soal untuk ' + (LAB_NAME[lab] || 'Lab ini') + '.' };
   while (qs.length > 1 && JSON.stringify(qs).length > QMAX) qs.pop();   // jaga batas ukuran data database
   const obj = { ch: await sha256('vokasi-room|' + code), lab, mode, n: qs.length, q: JSON.stringify(qs), hint: practice ? code : '', sent: 0, startAt: 0, h: MP.on ? FB.uid : 'local' };
+  if (mode === 'tarik_tambang') obj.tt = ttCfgString(ttc || { win: 5, diff: 'sedang', plus: 5, minus: 5 });
   if (MP.on) { obj.t = FB.D.serverTimestamp(); await FB.D.set(FB.D.ref(FB.db, 'activeRoom'), obj); }
   else { obj.t = Date.now(); try { localStorage.setItem(LSROOM, JSON.stringify(obj)); } catch (e) { /* abaikan */ } MP.ar = obj; }
   MP.code = code; return { code, n: qs.length, lab };
@@ -4242,7 +4904,7 @@ $('rpGo').addEventListener('click', async () => {
   if ((await sha256('vokasi-room|' + code)) !== ar.ch) { speak('Kode belum tepat. Coba lagi.'); return say('Kode belum tepat. Cek lagi ya 🙂'); }
   const qs = arQs(ar); if (!qs || !ROOM_MODES.includes(ar.mode)) return say('Data room tidak valid. Hubungi guru.');
   $('roomPop').hidden = true; MP.ar = ar;
-  beginExam(ar.lab, ar.mode, { qs, rk: code, startAt: Number(ar.startAt) || 0 });
+  beginExam(ar.lab, ar.mode, { qs, rk: code, startAt: Number(ar.startAt) || 0, tt: ar.mode === 'tarik_tambang' ? parseTT(ar.tt) : null });
 });
 /* =====================================================================
    PANEL PENGAWAS (ADMIN / GURU): Karakter Guru, Kamera CCTV 360°,
@@ -4255,6 +4917,7 @@ function cctvAvatar(id) {
   const a = MP.rem.get(id); return a && a.b ? a.b.g : null;
 }
 function camTarget(pos) {           // dipakai update(): kamera mengikuti pemain, atau siswa yang disorot
+  if (TT && TT.started && EX.on && EX.mode === 'tarik_tambang') return TT.camT;
   if (CCTV.on && CCTV.follow) { const g = cctvAvatar(CCTV.follow); if (g) { CCTV.fp.copy(g.position); return CCTV.fp; } }
   return pos;
 }
@@ -4285,7 +4948,7 @@ function cctvSync() {               // bangun arena pengamat bila siswa yang dis
   if (CCTV.follow) { const a = MP.rem.get(CCTV.follow); r = a ? a.r : ''; }
   if (r && MP.ar && !arena) {
     const qs = arQs(MP.ar);
-    if (qs && MP.ar.mode !== 'tenang') { Object.assign(EX, { mode: MP.ar.mode, qs, spec: true }); buildArena(); }
+    if (qs && MP.ar.mode !== 'tenang') { Object.assign(EX, { mode: MP.ar.mode, qs, spec: true }); if (MP.ar.mode === 'tarik_tambang') buildTarikTambang(); else buildArena(); }
   } else if (!r && arena && EX.spec) { disposeArena(); EX.spec = false; }
 }
 function cctvFrame(dt) {
@@ -4341,7 +5004,8 @@ $('supLogout').addEventListener('click', () => location.reload());
 $('supMake').addEventListener('click', async () => {
   $('supMsg').textContent = '⏳ Membuat room…';
   try {
-    const r = await roomCreate(Number($('supLab').value), $('supMode').value, Number($('supN').value), $('supPractice').checked, $('supText').value);
+    const ttc = $('supMode').value === 'tarik_tambang' ? ttReadCfg() : null;
+    const r = await roomCreate(Number($('supLab').value), $('supMode').value, ttc ? ttc.total : Number($('supN').value), $('supPractice').checked, $('supText').value, ttc);
     $('supMsg').textContent = r.err ? r.err : '✅ Room dibuat. Kode: ' + r.code + ' · ' + LAB_NAME[r.lab] + ' · ' + r.n + ' soal. Tekan 📢 untuk mengirim ke siswa.';
   } catch (e) { console.warn(e); $('supMsg').textContent = 'Gagal membuat room (cek aturan database).'; }
   supRefresh();
@@ -4386,13 +5050,13 @@ $('sbGo').addEventListener('click', () => {
   speak(r.length ? 'Papan nilai. Juara satu ' + r[0].n + ' dengan nilai ' + Math.round(r[0].s) + '.' : 'Papan nilai masih kosong.');
 });
 const RK_KEY = 'asesmen3d.rekap.v1';
-const MODE_NAME = { lari: 'Lari Kilat', jembatan: 'Jembatan Jatuh Bangun', pulau: 'Lompat Pulau', menara: 'Menara Puncak IT', zona: 'Zona Sortir Paket', tenang: 'Ujian Tenang', ketik: 'Lomba Ketik' };
+const MODE_NAME = { lari: 'Lari Kilat', jembatan: 'Jembatan Jatuh Bangun', pulau: 'Lompat Pulau', menara: 'Menara Puncak IT', zona: 'Zona Sortir Paket', tenang: 'Ujian Tenang', ketik: 'Lomba Ketik', tarik_tambang: 'Tarik Tambang 2 vs 2' };
 const kkm = () => (Number.isFinite(CFG.kkm) ? CFG.kkm : 70);
 function rkLoad() { try { const a = JSON.parse(localStorage.getItem(RK_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function rkStore(a) { try { localStorage.setItem(RK_KEY, JSON.stringify(a.slice(-500))); return true; } catch (e) { return false; } }
 let WINMSG = '';
 function winCheck(rank) {   // Juara 1 di mode balapan (bukan Ujian Tenang) dengan minimal satu lawan = 1 kemenangan
-  if (rank !== 1 || EX.mode === 'tenang' || EX.bots.length + mpCount() < 1) return;
+  if (rank !== 1 || EX.mode === 'tenang' || EX.bots.length + mpCount() < 1 || (EX.mode === 'tarik_tambang' && (!TT || !TT.rs || TT.rs.winner === -1))) return;
   const n = ++ACC.wins; winsStore(ACC.u, n);
   if (ACC.cloud && FB.ok) FB.D.set(FB.D.ref(FB.db, 'users/' + ACC.u + '/pub/wins'), n).catch(() => {});
   WINMSG = n < WIN_NEED ? '🏆 Juara 1 ke-' + n + ' dari ' + WIN_NEED + '! Menangkan ' + (WIN_NEED - n) + ' kali lagi untuk membuka item karakter langka.'
@@ -4401,10 +5065,11 @@ function winCheck(rank) {   // Juara 1 di mode balapan (bukan Ujian Tenang) deng
 /* Poin: (jumlah peserta - peringkat) x 10. Juara 1 paling banyak, peringkat terakhir 0. Tanpa lawan atau Ujian Tenang = 0 */
 let PTS = { add: 0, tot: 0, P: 0 };
 function ptsAward(rank) {
-  const P = EX.bots.length + mpCount() + 1, add = EX.mode === 'tenang' || P < 2 || !rank ? 0 : Math.max(0, (P - rank) * 10);
+  const P = EX.bots.length + mpCount() + 1, tt = EX.mode === 'tarik_tambang' && TT && TT.rs && TT.me >= 0;
+  const add = tt ? (TT.rs.winner === -1 ? 15 : rank === 1 ? 30 : 10) : (EX.mode === 'tenang' || P < 2 || !rank ? 0 : Math.max(0, (P - rank) * 10));
   ACC.pts += add; ptsStore(ACC.u, ACC.pts);
   if (add && ACC.cloud && FB.ok) FB.D.set(FB.D.ref(FB.db, 'users/' + ACC.u + '/pub/pts'), ACC.pts).catch(() => {});
-  PTS = { add, tot: ACC.pts, P };
+  PTS = { add, tot: ACC.pts, P: tt ? 4 : P };
   return add;
 }
 function rkSave(rank) {   // dipanggil otomatis saat ujian selesai
@@ -4505,6 +5170,43 @@ function shortestAngle(a, b) {            // selisih sudut terpendek
   return d;
 }
 
+/* ---------- duduk di bangku taman ---------- */
+let SIT = null;
+function nearBench(r) {
+  let best = -1, bd = r; const p = player.position;
+  for (let i = 0; i < W_BENCH.length; i++) { const d = Math.hypot(p.x - W_BENCH[i][0], p.z - W_BENCH[i][1]); if (d < bd) { bd = d; best = i; } }
+  return best;
+}
+function sitDown(i) {
+  const b = W_BENCH[i]; if (!b || EX.on || CCTV.on) return;
+  SIT = { i }; auto = null; marker.visible = false;
+  player.position.set(b[0] + Math.sin(b[2]) * 0.02, 0, b[1] + Math.cos(b[2]) * 0.02);
+  state.yaw = b[2]; state.dirX = Math.sin(b[2]); state.dirZ = Math.cos(b[2]); state.speed = 0; player.rotation.y = b[2];
+  speak('Kamu duduk di bangku. Gerakkan karakter untuk berdiri.');
+}
+function standUp() {
+  if (!SIT) return; const b = W_BENCH[SIT.i]; SIT = null;
+  player.position.set(b[0] + Math.sin(b[2]) * 0.95, 0, b[1] + Math.cos(b[2]) * 0.95); rig.position.y = 0;
+  P.shinL.rotation.x = 0; P.shinR.rotation.x = 0;
+}
+function sitPose() {   // pose duduk: paha maju, lutut menekuk, tangan di pangkuan, badan sedikit turun
+  const br = Math.sin(t * 2.2);
+  P.legL.rotation.x = -1.45; P.legR.rotation.x = -1.45; P.shinL.rotation.x = 1.45; P.shinR.rotation.x = 1.45;
+  P.armL.rotation.x = -0.75 + br * 0.02; P.armR.rotation.x = -0.75 - br * 0.02; P.armL.rotation.z = -0.1; P.armR.rotation.z = 0.1;
+  rig.position.y = -0.07 + br * 0.004; P.upper.rotation.x = 0.04;
+}
+function sitHud() {
+  const b = $('btnSit'); let show = false, label = '';
+  if (started && !EX.on && !CUST.on && !CCTV.on) {
+    if (SIT) { show = true; label = '🧍 Berdiri'; }
+    else { const k = nearBench(2.1); if (k >= 0) { show = true; label = '🪑 Duduk'; b.dataset.k = String(k); } }
+  }
+  if (b.hidden === show) b.hidden = !show;
+  if (show && b.textContent !== label) b.textContent = label;
+}
+$('btnSit').addEventListener('click', () => { if (SIT) standUp(); else { const k = Number($('btnSit').dataset.k); if (Number.isFinite(k)) sitDown(k); } });
+addEventListener('keydown', (e) => { if ((e.key === 'e' || e.key === 'E') && started && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { if (SIT) standUp(); else { const k = nearBench(2.1); if (k >= 0) sitDown(k); } } });
+
 function update(dt) {
   /* --- input --- */
   let ix = ((kb.right || pad.right) ? 1 : 0) - ((kb.left || pad.left) ? 1 : 0);
@@ -4512,6 +5214,7 @@ function update(dt) {
   const jm = Math.hypot(JOY.x, JOY.y), jOn = jm > 0.18 && ix === 0 && iz === 0;
   if (jOn) { ix = JOY.x; iz = JOY.y; }
   if (ix !== 0 || iz !== 0) { const cy = Math.cos(CAMR.yaw), sy = Math.sin(CAMR.yaw), rx = ix * cy + iz * sy; iz = -ix * sy + iz * cy; ix = rx; }
+  if (SIT && !CUST.on && (ix !== 0 || iz !== 0)) standUp();
   let moving = false;
   if (started && !EX.freeze && !CUST.on && (ix !== 0 || iz !== 0)) {
     if (auto) { auto = null; marker.visible = false; }
@@ -4519,7 +5222,7 @@ function update(dt) {
     state.dirX = ix / l; state.dirZ = iz / l; moving = true;
   } else if (started && auto && !EX.freeze && !CUST.on) {
     const dx = auto.x - player.position.x, dz = auto.z - player.position.z, d = Math.hypot(dx, dz);
-    if (d < 0.14) { if (auto.rest && auto.rest.length) { const nx = auto.rest.shift(); auto.x = nx[0]; auto.z = nx[1]; } else { auto = null; marker.visible = false; } }
+    if (d < 0.14) { if (auto.rest && auto.rest.length) { const nx = auto.rest.shift(); auto.x = nx[0]; auto.z = nx[1]; } else { const si = auto.sit; auto = null; marker.visible = false; if (si !== undefined) sitDown(si); } }
     else { state.dirX = dx / d; state.dirZ = dz / d; moving = true; }
   }
   const goal = moving ? SPEED * (CCTV.on && !CCTV.follow ? 2.5 : 1) * (jOn ? Math.min(1, 0.4 + jm * 0.75) : 1) : 0;
@@ -4531,7 +5234,7 @@ function update(dt) {
   if (auto) { const rem = Math.hypot(auto.x - pos.x, auto.z - pos.z); if (step > rem) step = rem; }
   pos.x = clampX(pos.x + state.dirX * step);
   pos.z = clampZ(pos.z + state.dirZ * step);
-  if (!CCTV.on && !EX.on) collideWorld(pos);
+  if (!CCTV.on && !EX.on && !SIT) collideWorld(pos);
 
   if (state.speed > 0.3) {
     const ty = Math.atan2(state.dirX, state.dirZ);
@@ -4559,6 +5262,8 @@ function update(dt) {
   P.upper.scale.set(1 + br * 0.012 * idle, 1 + br * 0.02 * idle, 1 + br * 0.012 * idle);
   P.head.rotation.x = Math.sin(t * 1.5) * 0.07 * idle - 0.05 * w;     // mengangguk
   P.head.rotation.y = Math.sin(t * 0.6) * 0.18 * idle - s * 0.06 * w; // menoleh pelan
+  if (SIT) sitPose();
+  sitHud();
 
   /* --- dekat pintu lab? --- */
   let near = -1;
@@ -4588,6 +5293,7 @@ function update(dt) {
     pr.rotation.y = Math.sin(t * 0.55 + i * 1.7) * 0.5 * mot;
     for (let k = 0; k < L.arcs.length; k++) L.arcs[k].emissiveIntensity = 0.35 + 1.1 * Math.max(0, Math.sin(t * 3.2 - k * 0.9));
     for (let k = 0; k < L.leds.length; k++) L.leds[k].emissiveIntensity = 0.8 + 0.7 * Math.sin(t * 4 + k * 1.3 + i);
+    if (pr.userData.spots) { for (const sp of pr.userData.spots) { sp.rotation.z = Math.sin(t * 1.3 + sp.userData.k * 2.1) * 0.45 * mot; sp.rotation.x = Math.cos(t * 0.9 + sp.userData.k * 1.7) * 0.25 * mot; } if (pr.userData.star) pr.userData.star.rotation.y = t * 1.2; }
   }
   if (marker.visible) { const k = 1 + Math.sin(t * 6) * 0.15; marker.scale.set(k, k, k); }
 
@@ -4595,13 +5301,16 @@ function update(dt) {
   exFrame(dt);
   mpFrame(dt);
   emoFrame(dt);
+  if (TT && EX.on && EX.mode === 'tarik_tambang') ttPose(dt);
   worldFrame(dt);
+  envFrame(dt);
 
   /* --- kamera halus (lerp), cahaya & bayangan mengikuti --- */
   const asp = camera.aspect, zoom = asp < 1.2 ? Math.min(1.75, 1.2 / Math.max(asp, 0.5)) : 1;
   const cp = camTarget(pos);
   camUpdate(dt, zoom);
   camGoal.copy(cp).add(camOff);
+  if (!EX.on && !CCTV.on && camGoal.y < 11) camAvoid(camGoal);
   lookGoal.set(cp.x - Math.sin(CAMR.yaw) * 2, cp.y + 1.2, cp.z - Math.cos(CAMR.yaw) * 2);
   const kc = 1 - Math.exp(-dt * ((CAMR.drag || CAMR.reset) ? 14 : 3.2));
   camera.position.lerp(camGoal, kc);

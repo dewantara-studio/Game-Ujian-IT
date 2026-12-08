@@ -68,16 +68,19 @@
         ".validate": "newData.isString() && newData.val().length === 64"
       },
       "lab": {
-        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4"
+        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
       },
       "mode": {
-        ".validate": "newData.val() === 'lari' || newData.val() === 'jembatan' || newData.val() === 'pulau' || newData.val() === 'menara' || newData.val() === 'zona' || newData.val() === 'tenang' || newData.val() === 'ketik'"
+        ".validate": "newData.val() === 'lari' || newData.val() === 'jembatan' || newData.val() === 'pulau' || newData.val() === 'menara' || newData.val() === 'zona' || newData.val() === 'tenang' || newData.val() === 'ketik' || newData.val() === 'tarik_tambang'"
       },
       "n": {
         ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 30"
       },
       "q": {
         ".validate": "newData.isString() && newData.val().length <= 9000"
+      },
+      "tt": {
+        ".validate": "newData.isString() && newData.val().matches(/^[45],[msk],[0-9]{1,2},[0-9]{1,2}$/)"
       },
       "hint": {
         ".validate": "newData.isString() && newData.val().length <= 8"
@@ -111,10 +114,10 @@
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
         },
         "m": {
-          ".validate": "newData.isString() && newData.val().length <= 12"
+          ".validate": "newData.isString() && newData.val().length <= 16"
         },
         "l": {
-          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4"
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
         },
         "t": {
           ".validate": "newData.val() === now"
@@ -168,6 +171,15 @@
             "s": {
               ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60"
             },
+            "tj": {
+              ".validate": "newData.isNumber() && newData.val() > 0"
+            },
+            "tc": {
+              ".validate": "newData.isString() && newData.val().length <= 420 && newData.val().matches(/^[0-9.,]*$/)"
+            },
+            "tw": {
+              ".validate": "newData.isString() && newData.val().length <= 420 && newData.val().matches(/^[0-9.,]*$/)"
+            },
             "t": {
               ".validate": "newData.val() === now"
             },
@@ -180,7 +192,7 @@
           ".read": "auth != null",
           "$rk": {
             ".write": "auth != null",
-            ".validate": "$rk.matches(/^[1-4]-(lari|jembatan|pulau|menara|zona|ketik)$/) && newData.hasChildren(['q','t','h'])",
+            ".validate": "$rk.matches(/^[1-5]-(lari|jembatan|pulau|menara|zona|ketik|tarik_tambang)$/) && newData.hasChildren(['q','t','h'])",
             "q": {
               ".validate": "newData.isString() && newData.val().length <= 8000"
             },
