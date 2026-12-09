@@ -80,7 +80,7 @@
         ".validate": "newData.isString() && newData.val().length <= 9000"
       },
       "tt": {
-        ".validate": "newData.isString() && newData.val().matches(/^[45],[msk],[0-9]{1,2},[0-9]{1,2}$/)"
+        ".validate": "newData.isString() && newData.val().matches(/^[45],[msk],[0-9]{1,2},[0-9]{1,2}(,[ap])?$/)"
       },
       "hint": {
         ".validate": "newData.isString() && newData.val().length <= 8"
@@ -173,6 +173,9 @@
             },
             "tj": {
               ".validate": "newData.isNumber() && newData.val() > 0"
+            },
+            "ts": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 31"
             },
             "tc": {
               ".validate": "newData.isString() && newData.val().length <= 420 && newData.val().matches(/^[0-9.,]*$/)"

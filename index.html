@@ -211,6 +211,15 @@
   #envHud{align-self:flex-start;pointer-events:none;background:rgba(11,27,51,.8);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:2px 12px;font-size:12px;font-weight:700;line-height:1.5;letter-spacing:.01em;max-width:94vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #envHud:empty{display:none}body.inexam #envHud,body.hc #envHud{display:none}
   @media (max-width:430px){#envHud{font-size:11px;padding:1px 9px}}
+  #ttPick{position:fixed;left:50%;bottom:calc(14% + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;background:rgba(11,27,51,.93);color:#fff;border:3px solid #f5b800;border-radius:18px;padding:10px 14px;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92vw,520px)}
+  #ttPick[hidden]{display:none}
+  #ttPickT{margin:0;font-weight:900;font-size:clamp(14px,3vw,18px);text-align:center}
+  #ttPick .ttRow{display:flex;gap:10px;width:100%}
+  #ttPick .ttRow button{flex:1;min-height:60px;border:4px solid #fff;border-radius:14px;font:inherit;font-weight:900;font-size:clamp(16px,3.6vw,22px);color:#fff;cursor:pointer;line-height:1.15}
+  #ttR{background:#dc2626}#ttB{background:#2563eb}
+  #ttPick button[aria-pressed=true]{outline:5px solid #facc15;outline-offset:2px}
+  #ttPick small{display:block;font-weight:700;font-size:.62em;opacity:.95}
+  body.hc #ttPick{background:#000;border-color:#ffe500}
   #cdOv{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);z-index:9;text-align:center;pointer-events:none;width:min(560px,92vw)}
   #cdSub{margin:0 auto;display:inline-block;font-weight:900;font-size:clamp(16px,3.4vw,24px);line-height:1.25;background:#0b1b33;color:#fff;border:4px solid #f5b800;border-radius:18px;padding:8px 18px}
   #cdSub:empty{display:none}
@@ -428,6 +437,7 @@
 </section>
 
 <div id="calmBg" hidden></div>
+<div id="ttPick" hidden role="group" aria-label="Pilih tim Tarik Tambang"><p id="ttPickT">Pilih tim kamu</p><div class="ttRow"><button id="ttR" type="button" aria-pressed="false">🔴 Tim Merah<small id="ttRn"></small></button><button id="ttB" type="button" aria-pressed="false">🔵 Tim Biru<small id="ttBn"></small></button></div><button class="t" id="ttW" type="button" hidden>👀 Menonton saja</button></div>
 <button class="mbtn" id="btnSit" hidden aria-label="Duduk atau berdiri di bangku taman">🪑 Duduk</button>
 <div id="cdOv" role="status" aria-live="polite" hidden><p id="cdSub"></p><div id="cdNum" aria-hidden="true"></div></div>
 
@@ -568,6 +578,8 @@
       <label>Jumlah Pengurangan (−) <input id="supTTM" type="number" min="0" max="30" value="5" inputmode="numeric" style="font:inherit;padding:6px;border:3px solid var(--line);border-radius:10px;width:100%;box-sizing:border-box"></label>
       <label>Tingkat Kesulitan <select id="supTTD"><option value="mudah">Mudah (angka 1–10, hasil 0–10)</option><option value="sedang" selected>Sedang (angka 1–20, hasil 0–30)</option><option value="sulit">Sulit (angka 10–99, hasil 0–150)</option></select></label>
       <label>Batas Tarikan Menang <select id="supTTW"><option value="4">±4 langkah</option><option value="5" selected>±5 langkah</option></select></label>
+      <label>Pembagian Tim <select id="supTTT"><option value="p" selected>Murid memilih sendiri (Merah atau Biru)</option><option value="a">Otomatis seimbang</option></select></label>
+      <div style="display:flex;gap:6px;margin-top:6px"><button class="t" id="supJoinR" type="button">🔴 Guru Ikut Tim Merah</button><button class="t" id="supJoinB" type="button">🔵 Guru Ikut Tim Biru</button></div>
       <small>Jumlah (+) dan (−) otomatis saling menyeimbangkan sama dengan total soal. Soal dibuat sekali oleh guru agar semua tim memakai soal yang sama.</small>
     </div>
     <label>Teks Lomba Ketik (opsional, 1 kalimat per baris) <textarea id="supText" rows="3" maxlength="2000" placeholder="Kosong = kalimat acak bawaan. Hanya dipakai bila mode Lomba Ketik." style="font:inherit;padding:8px;border:3px solid var(--line);border-radius:12px;width:100%;box-sizing:border-box"></textarea></label>
@@ -2307,13 +2319,13 @@ function generateMathQuestions(o) {
   }
   return out;
 }
-function parseTT(s) {   // "5,s,6,4" = batas menang, tingkat, jumlah tambah, jumlah kurang
-  const m = /^([45]),([msk]),(\d{1,2}),(\d{1,2})$/.exec(String(s || ''));
-  if (!m) return { win: 5, diff: 'sedang', plus: 5, minus: 5, total: 10 };
+function parseTT(s) {   // "5,s,6,4,p" = batas menang, tingkat, jumlah tambah, jumlah kurang, pembagian tim (p murid memilih, a otomatis)
+  const m = /^([45]),([msk]),(\d{1,2}),(\d{1,2})(?:,([ap]))?$/.exec(String(s || ''));
+  if (!m) return { win: 5, diff: 'sedang', plus: 5, minus: 5, total: 10, tmode: 'p' };
   const plus = Number(m[3]), minus = Number(m[4]);
-  return { win: Number(m[1]), diff: TT_DIFF[m[2]], plus, minus, total: Math.max(1, Math.min(30, plus + minus)) };
+  return { win: Number(m[1]), diff: TT_DIFF[m[2]], plus, minus, total: Math.max(1, Math.min(30, plus + minus)), tmode: m[5] || 'p' };
 }
-const ttCfgString = (c) => c.win + ',' + TT_DIFFK[c.diff] + ',' + c.plus + ',' + c.minus;
+const ttCfgString = (c) => c.win + ',' + TT_DIFFK[c.diff] + ',' + c.plus + ',' + c.minus + ',' + (c.tmode === 'a' ? 'a' : 'p');
 
 /* ---------- penyelesai tali: murni dari data klaim (sama di semua perangkat) ---------- */
 function ttResolve(cl, wr, N, win, me) {
@@ -2382,36 +2394,47 @@ function buildTarikTambang() {
   if (TT) { TT.ropeG = rg; TT.rings = []; for (let s = 0; s < 4; s++) { const r = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.78, 28), new THREE.MeshBasicMaterial({ color: TT_COL[s % 2], transparent: true, opacity: 0.85, side: THREE.DoubleSide })); r.rotation.x = -Math.PI / 2; r.position.set(TT_SLOTX[s], 0.06, -0.5); arena.add(r); TT.rings.push(r); } }
 }
 
-/* ---------- mulai pertandingan: roster dibekukan saat hitung mundur selesai ---------- */
-function ttHumans() {   // peserta manusia dalam room, sudah masuk sebelum mulai
-  const T = TT, list = [{ me: true, id: 'me', tj: T.tj, name: MP.name || ACC.u || 'Aku' }];
-  if (EX.room && MP.on) for (const [id, a] of MP.rem) if (a.alive && a.r === EX.rk && a.tj > 0 && a.k !== 1) list.push({ id, tj: a.tj, name: a.nm, a });
-  return list;
+/* ---------- slot tim: murid dan guru memilih Merah atau Biru; slot kosong diisi bot ---------- */
+function ttOwnersMap() {   // slot global (kelompok x 4 + slot) -> pemilik terawal (waktu klaim, lalu nama)
+  const T = TT, m = new Map(), put = (slot, o) => { const c = m.get(slot); if (!c || o.tj < c.tj || (o.tj === c.tj && String(o.name) < String(c.name))) m.set(slot, o); };
+  if (T.slot >= 0) put(T.slot, { me: true, tj: T.tjc, name: MP.name || ACC.u || 'Aku' });
+  if (EX.room && MP.on) for (const [id, a] of MP.rem) if (a.alive && a.r === EX.rk && a.ts >= 0 && a.tj > 0) put(a.ts, { id, a, tj: a.tj, name: a.nm });
+  return m;
+}
+function ttAfterSlot() {
+  const T = TT; T.me = T.slot >= 0 ? T.slot % 4 : -1; if (T.slot >= 0) T.G = Math.floor(T.slot / 4);
+  T.zoff = -T.G * TT_ZSEP; T.camT.z = T.zoff; T.qShown = -1; T.regroup = true; T.pickSig = ''; ttPubStrings();
+}
+function ttClaim(team) {   // ambil slot kosong terawal pada tim pilihan (kelompok 1, lalu kelompok berikutnya)
+  const T = TT, owners = ttOwnersMap();
+  for (let g = 0; g < 8; g++) for (const s of team === 0 ? [0, 2] : [1, 3]) {
+    const id = g * 4 + s, o = owners.get(id);
+    if (!o || o.me) { T.slot = id; T.tjc = Math.round(mpNow()); T.pref = team; T.watch = false; ttAfterSlot(); return id; }
+  }
+  return -1;
+}
+function ttAutoTeam() { let c0 = 0, c1 = 0; for (const [id] of ttOwnersMap()) { if (id % 2 === 0) c0++; else c1++; } return c0 <= c1 ? 0 : 1; }
+function ttEnsureBot(s) {
+  const T = TT; if (T.bots[s] || !arena) return;
+  const b = makeBot(s, TT_BOTNAMES[(T.G * 4 + s) % TT_BOTNAMES.length], randLook(900 + T.G * 11 + s)); b.g.rotation.y = s % 2 === 0 ? Math.PI / 2 : -Math.PI / 2;
+  b.g.position.set(AX + TT_SLOTX[s], 0, T.zoff - 0.5); scene.add(b.g); T.bots[s] = b;
+}
+function ttDropBot(s) { const b = TT.bots[s]; if (!b) return; scene.remove(b.g); disposeAvatar(b.g); TT.bots[s] = null; }
+const ttIsBot = (s) => !!TT.act[s] && TT.act[s].k === 'bot';
+function ttActors() {   // siapa memegang tiap slot di kelompokku: aku, pemain lain, atau bot
+  const T = TT, owners = ttOwnersMap(), base = T.G * 4;
+  for (let s = 0; s < 4; s++) {
+    const o = owners.get(base + s), nx = o ? (o.me ? { k: 'me' } : { k: 'human', id: o.id, a: o.a }) : { k: 'bot' }, pv = T.act[s];
+    if (!pv || pv.k !== nx.k || (nx.k === 'human' && pv.id !== nx.id)) { T.act[s] = nx; if (nx.k === 'bot') ttEnsureBot(s); else ttDropBot(s); if (T.bd[s]) T.bd[s].q = -1; }
+    else if (nx.k === 'human') pv.a = nx.a;
+  }
 }
 function ttStart() {
   const T = TT; T.started = true; T.t0 = EX.room && EX.startAt > 0 ? EX.startAt : mpNow();
-  let list = ttHumans(); const lim = T.t0 + 1500;
-  const early = list.filter((h) => h.tj <= lim); const meIn = T.tj <= lim || early.every((h) => h.me);
-  list = (meIn ? early : early.filter((h) => !h.me)).sort((p, q) => p.tj - q.tj || String(p.name).localeCompare(String(q.name)));
-  if (!list.some((h) => h.me) && !list.length) list = [{ me: true, id: 'me', tj: T.tj, name: MP.name }];
-  const idx = list.findIndex((h) => h.me), g = idx >= 0 ? Math.floor(idx / 4) : 0;
-  T.me = idx >= 0 ? idx % 4 : -1; T.group = g; T.zoff = -g * TT_ZSEP; T.ro = list.slice(g * 4, g * 4 + 4);
-  T.humans = [null, null, null, null]; T.ro.forEach((h, s) => { T.humans[s] = h; });
-  T.host = T.ro.length ? !!T.ro[0].me : true;
-  arena.position.z = T.zoff; T.camT.set(AX, 0.9, T.zoff);
-  T.bd = {}; for (let s = 0; s < 4; s++) T.bd[s] = { q: -1, due: 0, spd: 0.8 + Math.random() * 0.45, fail: 0 };
-  for (let s = 0; s < 4; s++) if (!T.humans[s]) ttEnsureBot(s);
-  if (T.me < 0) { speak('Pertandingan sudah berjalan. Kamu menonton dulu ya.'); $('qbox').hidden = true; EX.freeze = true; }
-  else { const t = T.me % 2; speak('Kamu di tim ' + TT_TEAM[t] + '. Jawab benar paling cepat untuk menarik tali!'); }
-  ttSync(true);
+  for (let s = 0; s < 4; s++) T.bd[s] = { q: -1, due: 0, spd: 0.8 + Math.random() * 0.45 };
+  if (T.me >= 0) speak('Kamu di tim ' + TT_TEAM[T.me % 2] + '. Jawab benar paling cepat untuk menarik tali!');
+  else speak('Kamu menonton dulu. Pilih tim di bawah kalau mau ikut bermain.');
 }
-function ttEnsureBot(s) {
-  const T = TT; if (T.bots[s] || !arena) return;
-  const b = makeBot(s, TT_BOTNAMES[(T.group * 4 + s) % TT_BOTNAMES.length], randLook(900 + T.group * 11 + s)); b.g.rotation.y = s % 2 === 0 ? Math.PI / 2 : -Math.PI / 2;
-  b.g.position.set(AX + TT_SLOTX[s], 0, T.zoff - 0.5); scene.add(b.g); T.bots[s] = b;
-  T.cleanup.push(() => { scene.remove(b.g); disposeAvatar(b.g); });
-}
-const ttIsBot = (s) => { const h = TT.humans[s]; return !h || (!h.me && h.a && !h.a.alive); };
 
 /* ---------- data klaim / salah (lokal + gabungan dari pemain lain) ---------- */
 const ttNowDs = () => Math.max(0, Math.round(((mpNow() - TT.t0) / 1000) * 10));
@@ -2420,48 +2443,52 @@ function ttPubStrings() {
   const f = (a) => a.slice(-36).map((c) => c.q + '.' + c.s + '.' + c.t).join(',');
   TT.pubC = f(TT.myC.concat(TT.host ? TT.botC : [])); TT.pubW = f(TT.myW.concat(TT.host ? TT.botW : [])); MP.ttDirty = true;
 }
-function ttAddClaim(q, s, t, mine) {
-  const T = TT, k = q + ':' + s, old = T.cl.get(k); if (old === undefined || t < old) T.cl.set(k, t);
-  (mine ? T.myC : T.botC).push({ q, s, t }); ttPubStrings();
+function ttAddClaim(q, ls, t, mine) {   // ls = slot lokal 0..3 di kelompokku
+  const T = TT, gs = T.G * 4 + ls, k = q + ':' + gs, old = T.cl.get(k); if (old === undefined || t < old) T.cl.set(k, t);
+  (mine ? T.myC : T.botC).push({ q, s: gs, t }); ttPubStrings();
 }
-function ttAddWrong(q, s, t, mine) {
-  const T = TT, key = q + '.' + s + '.' + t; if (!T.wrSeen.has(key)) { T.wrSeen.add(key); T.wr.push({ q, s, t }); }
-  (mine ? T.myW : T.botW).push({ q, s, t }); ttPubStrings();
+function ttAddWrong(q, ls, t, mine) {
+  const T = TT, gs = T.G * 4 + ls, key = q + '.' + gs + '.' + t; if (!T.wrSeen.has(key)) { T.wrSeen.add(key); T.wr.push({ q, s: gs, t }); }
+  (mine ? T.myW : T.botW).push({ q, s: gs, t }); ttPubStrings();
 }
 function ttMerge() {
-  const T = TT; if (!EX.room) return;
-  for (let s = 0; s < 4; s++) {
-    const h = T.humans[s]; if (!h || h.me || !h.a) continue;
-    const a = h.a;
-    if (a.tc !== h.pc) { h.pc = a.tc; for (const e of (a.tc || '').split(',')) { const p = e.split('.'); if (p.length === 3) { const q = +p[0], sl = +p[1], t = +p[2]; if (q >= 0 && q < T.N && sl >= 0 && sl <= 3 && t >= 0) { const k = q + ':' + sl, o = T.cl.get(k); if (o === undefined || t < o) T.cl.set(k, t); } } } }
-    if (a.tw !== h.pw) { h.pw = a.tw; for (const e of (a.tw || '').split(',')) { const p = e.split('.'); if (p.length === 3) { const key = e; if (!T.wrSeen.has(key)) { T.wrSeen.add(key); T.wr.push({ q: +p[0], s: +p[1], t: +p[2] }); } } } }
+  const T = TT; if (!EX.room || !MP.on) return;
+  for (const [id, a] of MP.rem) {
+    if (a.r !== EX.rk) continue; let c = T.pc.get(id); if (!c) { c = { c: null, w: null }; T.pc.set(id, c); }
+    if (a.tc !== c.c) { c.c = a.tc; for (const e of (a.tc || '').split(',')) { const p = e.split('.'); if (p.length === 3) { const q = +p[0], sl = +p[1], t = +p[2]; if (q >= 0 && q < T.N && sl >= 0 && sl < 32 && t >= 0) { const k = q + ':' + sl, o = T.cl.get(k); if (o === undefined || t < o) T.cl.set(k, t); } } } }
+    if (a.tw !== c.w) { c.w = a.tw; for (const e of (a.tw || '').split(',')) { const p = e.split('.'); if (p.length === 3 && !T.wrSeen.has(e)) { T.wrSeen.add(e); T.wr.push({ q: +p[0], s: +p[1], t: +p[2] }); } } }
   }
 }
-function ttSync(first) {
-  const T = TT, rs = ttResolve(T.cl, T.wr, T.N, T.win, T.me); const prev = T.rs ? T.rs.hist.length : 0; T.rs = rs; EX.ok1 = rs.mine;
+function ttGroupData() {   // hanya klaim/salah kelompokku, slot diubah ke 0..3
+  const T = TT, base = T.G * 4, cl = new Map(), wr = [];
+  for (const [k, t] of T.cl) { const i = k.indexOf(':'), sl = Number(k.slice(i + 1)); if (sl >= base && sl < base + 4) cl.set(k.slice(0, i) + ':' + (sl - base), t); }
+  for (const w of T.wr) if (w.s >= base && w.s < base + 4) wr.push({ q: w.q, s: w.s - base, t: w.t });
+  return { cl, wr };
+}
+function ttSync() {
+  const T = TT, gd = ttGroupData(), rs = ttResolve(gd.cl, gd.wr, T.N, T.win, T.me);
+  const prev = T.regroup ? rs.hist.length : T.rs ? T.rs.hist.length : 0; T.regroup = false; T.rs = rs; EX.ok1 = rs.mine;
   for (let i = prev; i < rs.hist.length; i++) ttOnPull(rs.hist[i]);
-  if (first || rs.cur !== T.shown) {
-    T.shown = rs.cur;
-    if (!rs.done && rs.cur < T.N && T.me >= 0) { EX.qi = rs.cur; showQ(); }
-  }
+  if (T.me >= 0) { if ($('qbox').hidden) $('qbox').hidden = false; if (!rs.done && rs.cur < T.N && T.qShown !== rs.cur) { EX.qi = rs.cur; showQ(); T.qShown = rs.cur; } }
+  else if (!$('qbox').hidden) $('qbox').hidden = true;
   const sig = rs.rope + '|' + rs.cur + '|' + rs.pulls.join(',');
   if (sig !== T.sig) { T.sig = sig; $('qRank').textContent = '🔴 ' + (rs.rope < 0 ? -rs.rope : 0) + ' ⟷ ' + (rs.rope > 0 ? rs.rope : 0) + ' 🔵 · batas ' + T.win; }
   if (rs.done && !T.over) ttConclude();
 }
 function ttOnPull(h) {
-  const T = TT, team = h.s % 2, dir = team === 0 ? -1 : 1;
-  for (let s = 0; s < 4; s++) { T.pull[s] = s % 2 === team ? 1 + h.bonus * 0.6 : -0.5; }
+  const T = TT, team = h.s % 2;
+  for (let s = 0; s < 4; s++) T.pull[s] = s % 2 === team ? 1 + h.bonus * 0.6 : -0.5;
   const emo = h.bonus ? 2 : 3;
   for (let s = 0; s < 4; s++) if (s % 2 === team && Math.random() < 0.75) ttBubble(s, emo);
   if (h.s === T.me) speak(h.bonus ? 'Combo duo! Tarikan bonus!' : 'Benar! Kamu menarik tali.');
-  else if (h.s % 2 === T.me % 2 && T.me >= 0) speak('Temanmu menarik tali!');
+  else if (T.me >= 0 && h.s % 2 === T.me % 2) speak('Temanmu menarik tali!');
   else if (T.me >= 0) speak('Lawan menarik tali. Ayo semangat!');
-  T.msg = (h.bonus ? 'Combo Duo! ' : '') + 'Tim ' + TT_TEAM[team] + ' menarik tali.'; $('qMsg').textContent = T.msg; void dir;
+  T.msg = (h.bonus ? 'Combo Duo! ' : '') + 'Tim ' + TT_TEAM[team] + ' menarik tali.'; $('qMsg').textContent = T.msg;
 }
 function ttBubble(s, id) {
-  const T = TT;
-  if (s === T.me) { showBubble(player, id); T.myBub = { t: 0, d: 1.6 }; return; }
-  const b = T.bots[s] || (T.humans[s] && T.humans[s].a && T.humans[s].a.b); if (b && !b.emo) botEmoStart(b, id);
+  const T = TT, a = T.act[s]; if (!a) return;
+  if (a.k === 'me') { showBubble(player, id); T.myBub = { t: 0, d: 1.6 }; return; }
+  const b = a.k === 'bot' ? T.bots[s] : a.a && a.a.b; if (b && !b.emo) botEmoStart(b, id);
 }
 function ttAnswer(i) {
   const T = TT; if (!T || !T.started || T.over || T.me < 0 || !T.rs) return;
@@ -2478,9 +2505,9 @@ function ttBotTick() {
   const T = TT; if (!T.host || T.over) return;
   const q = T.rs.cur; if (q >= T.N) return; const now = ttSec(), base = { mudah: [6.5, 12], sedang: [4.8, 9.5], sulit: [4, 8] }[T.diff], skill = { mudah: 0.85, sedang: 0.78, sulit: 0.72 }[T.diff];
   for (let s = 0; s < 4; s++) {
-    if (!ttIsBot(s)) continue; ttEnsureBot(s);
+    if (!ttIsBot(s)) continue;
     const b = T.bd[s];
-    if (b.q !== q) { b.q = q; b.due = now + (base[0] + Math.random() * (base[1] - base[0])) * b.spd + (q === 0 ? 2 : 0.6); b.fail = 0; }
+    if (b.q !== q) { b.q = q; b.due = now + (base[0] + Math.random() * (base[1] - base[0])) * b.spd + (q === 0 ? 2 : 0.6); }
     if (now >= b.due) {
       if (Math.random() < skill) ttAddClaim(q, s, ttNowDs(), false);
       else { ttAddWrong(q, s, ttNowDs(), false); b.due = now + 1.8 + Math.random() * 2.2; }
@@ -2489,37 +2516,64 @@ function ttBotTick() {
   if (T.botC.length || T.botW.length) { ttMerge(); ttSync(); }
 }
 
-/* ---------- frame: roster, bot, spring tali, posisi ---------- */
+/* ---------- pemilih tim ---------- */
+function ttPickUI() {
+  const T = TT, box = $('ttPick'), owners = ttOwnersMap(); let r = 0, b = 0; for (const [id] of owners) if (id % 2 === 0) r++; else b++;
+  const show = !T.over && (T.slot < 0 || !T.started) && !(EX.room && T.tmode === 'a');
+  const sig = show + '|' + T.slot + '|' + r + '|' + b + '|' + T.watch + '|' + T.started;
+  if (sig === T.pickSig) return; T.pickSig = sig;
+  box.hidden = !show; if (!show) return;
+  $('ttPickT').textContent = T.slot < 0 ? 'Pilih tim kamu' : 'Kamu di Tim ' + TT_TEAM[T.slot % 2] + '. Boleh ganti sebelum mulai.';
+  $('ttRn').textContent = r + ' pemain'; $('ttBn').textContent = b + ' pemain';
+  $('ttR').setAttribute('aria-pressed', String(T.slot >= 0 && T.slot % 2 === 0)); $('ttB').setAttribute('aria-pressed', String(T.slot >= 0 && T.slot % 2 === 1));
+  $('ttW').hidden = !EX.room || T.watch || T.slot >= 0;
+}
+function ttPick(team) {
+  const T = TT; if (!T || T.over) return;
+  if (ttClaim(team) < 0) { speak('Tim itu sudah penuh.'); return; }
+  speak('Kamu masuk Tim ' + TT_TEAM[team] + '.');
+}
+$('ttR').addEventListener('click', () => ttPick(0));
+$('ttB').addEventListener('click', () => ttPick(1));
+$('ttW').addEventListener('click', () => { if (TT) { TT.watch = true; TT.pickSig = ''; speak('Kamu menonton dulu.'); } });
+
+/* ---------- frame: slot, bot, spring tali, posisi ---------- */
 function ttFrame(dt) {
   const T = TT; if (!T || !arena) return;
+  if (T.slot >= 0) { const o = ttOwnersMap().get(T.slot); if (o && !o.me) ttClaim(T.pref >= 0 ? T.pref : T.slot % 2); }   // kalah klaim: pindah ke slot kosong lain
+  if (T.slot < 0 && !T.watch && EX.room && T.tmode === 'a') ttClaim(ttAutoTeam());
+  ttActors(); arena.position.z = T.zoff;
   if (!T.started) {
-    if (EX.cd <= 0 && !EX.hold && !EX.gate) ttStart();
-    else { player.position.set(AX + TT_SLOTX[0], 0, -0.5); player.rotation.y = Math.PI / 2; state.yaw = Math.PI / 2; return; }
+    const ready = EX.cd <= 0 && !EX.hold && !EX.gate;
+    if (ready) {
+      if (T.slot < 0 && !T.watch && EX.room && !T.late) ttClaim(ttAutoTeam());
+      if (T.slot >= 0 || EX.room) ttStart();
+    }
   }
-  if (!T.over) {
-    const first = T.ro.find((h) => h.me || (h.a && h.a.alive)); T.host = !T.ro.length || !!(first && first.me);   // tuan rumah bot = peserta pertama yang masih hidup
-    for (let s = 0; s < 4; s++) if (ttIsBot(s)) ttEnsureBot(s);
+  if (T.started && !T.over) {
+    const hs = T.act.findIndex((a) => a && (a.k === 'me' || a.k === 'human')); T.host = hs >= 0 && T.act[hs].k === 'me';
+    if (!T.rs) ttSync();
     ttMerge(); ttBotTick(); ttSync();
   }
+  ttPickUI();
   const target = (T.rs ? T.rs.rope : 0) * TT_STEP, acc = (target - T.ropeX) * 85 - T.ropeV * 13;
-  T.ropeV += acc * dt; T.ropeX += T.ropeV * dt;
-  T.ropeG.position.x = T.ropeX;
+  T.ropeV += acc * dt; T.ropeX += T.ropeV * dt; T.ropeG.position.x = T.ropeX;
   for (let s = 0; s < 4; s++) { T.rings[s].position.x = TT_SLOTX[s] + T.ropeX; T.pull[s] += (0 - T.pull[s]) * Math.min(1, dt * 3.2); }
   const px = AX + (T.me >= 0 ? TT_SLOTX[T.me] + T.ropeX : 0), pz = T.zoff + (T.me >= 0 ? -0.5 : 4.5);
   const face = T.me >= 0 ? (T.me % 2 === 0 ? Math.PI / 2 : -Math.PI / 2) : 0;
   player.position.set(px, 0, pz); state.speed = 0; state.yaw = face; state.dirX = Math.sin(face); state.dirZ = Math.cos(face); player.rotation.y = face;
   for (let s = 0; s < 4; s++) { const b = T.bots[s]; if (b) { b.g.position.x = AX + TT_SLOTX[s] + T.ropeX; b.g.position.z = T.zoff - 0.5; } }
-  T.camT.x += (AX + T.ropeX * 0.35 - T.camT.x) * Math.min(1, dt * 3);
+  T.camT.x += (AX + T.ropeX * 0.35 - T.camT.x) * Math.min(1, dt * 3); T.camT.z = T.zoff;
   if (T.over) T.tover += dt;
 }
-const ttAvOf = (s) => {   // bagian tubuh avatar untuk slot s
-  const T = TT;
-  if (s === T.me) return { rg: rig, aL: P.armL, aR: P.armR, lL: P.legL, lR: P.legR, sL: P.shinL, sR: P.shinR, root: player, mine: true };
-  const b = T.bots[s] || (T.humans[s] && T.humans[s].a && T.humans[s].a.b);
+const ttAvOf = (s) => {   // bagian tubuh avatar untuk slot lokal s
+  const T = TT, a = T.act[s]; if (!a) return null;
+  if (a.k === 'me') return { rg: rig, aL: P.armL, aR: P.armR, lL: P.legL, lR: P.legR, sL: P.shinL, sR: P.shinR, root: player };
+  const b = a.k === 'bot' ? T.bots[s] : a.a && a.a.b;
   return b ? { rg: b.rg, aL: b.arms[0], aR: b.arms[1], lL: b.legs[0], lR: b.legs[1], sL: b.shins[0], sR: b.shins[1], root: b.g, b } : null;
 };
 function ttPose(dt) {
-  const T = TT; if (!T || !T.started || !arena) return;
+  const T = TT; if (!T || !arena) return;
   const w = T.rs && T.rs.done ? T.rs.winner : -2;
   for (let s = 0; s < 4; s++) {
     const v = ttAvOf(s); if (!v) continue;
@@ -2551,18 +2605,19 @@ function ttResultText() {
   $('resS').textContent = 'Skor timmu: ' + T.score + ' dari 100. Tarikan tim 🔴 ' + rs.pulls[0] + ' dan 🔵 ' + rs.pulls[1] + ' (bonus Combo Duo ' + rs.combos + ' kali). Soal yang kamu jawab benar paling cepat: ' + rs.mine + ' dari ' + rs.cur + '. Salah: ' + EX.wrong + ' kali.';
 }
 function ttCleanup() {
-  if (!TT) return; for (const f of TT.cleanup) { try { f(); } catch (e) { /* abaikan */ } }
-  TT = null; MP.ttDirty = true;
+  if (!TT) return; for (let s = 0; s < 4; s++) { try { ttDropBot(s); } catch (e) { /* abaikan */ } }
+  $('ttPick').hidden = true; TT = null; MP.ttDirty = true;
 }
 function ttNew(cfg, room) {
-  return { win: cfg.win, diff: cfg.diff, N: EX.qs.length, room, started: false, over: false, t0: 0, tj: Math.round(mpNow()), me: -1, group: 0, zoff: 0, ro: null, humans: [null, null, null, null], host: true,
-    bots: [null, null, null, null], bd: {}, cl: new Map(), wr: [], wrSeen: new Set(), myC: [], myW: [], botC: [], botW: [], pubC: '', pubW: '', rs: null, shown: -1, sig: '',
-    pull: [0, 0, 0, 0], ropeX: 0, ropeV: 0, ropeG: null, rings: [], camT: new THREE.Vector3(AX, 0.9, 0), cleanup: [], myBub: null, score: 0, tover: 0, msg: '' };
+  return { win: cfg.win, diff: cfg.diff, tmode: cfg.tmode === 'a' ? 'a' : 'p', N: EX.qs.length, room, started: false, over: false, t0: 0, joined: Math.round(mpNow()), late: !!room && EX.startAt > 0 && mpNow() > EX.startAt,
+    slot: -1, tjc: 0, pref: -1, watch: false, G: 0, me: -1, zoff: 0, act: [null, null, null, null], host: true, bots: [null, null, null, null], bd: {}, pc: new Map(),
+    cl: new Map(), wr: [], wrSeen: new Set(), myC: [], myW: [], botC: [], botW: [], pubC: '', pubW: '', rs: null, qShown: -1, regroup: false, sig: '', pickSig: '',
+    pull: [0, 0, 0, 0], ropeX: 0, ropeV: 0, ropeG: null, rings: [], camT: new THREE.Vector3(AX, 0.9, 0), myBub: null, score: 0, tover: 0, msg: '' };
 }
 /* ---------- panel guru: pengaturan Tarik Tambang ---------- */
 function ttReadCfg() {
   const total = Number($('supTTN').value) || 10; let plus = Math.max(0, Math.min(total, Number($('supTTP').value) || 0));
-  return { total, plus, minus: total - plus, diff: $('supTTD').value, win: Number($('supTTW').value) === 4 ? 4 : 5 };
+  return { total, plus, minus: total - plus, diff: $('supTTD').value, win: Number($('supTTW').value) === 4 ? 4 : 5, tmode: $('supTTT').value === 'a' ? 'a' : 'p' };
 }
 function ttUiSync() {
   const on = $('supMode').value === 'tarik_tambang';
@@ -2579,6 +2634,17 @@ $('supTTN').addEventListener('change', () => ttBalance('p'));
 $('supTTP').addEventListener('input', () => ttBalance('p'));
 $('supTTM').addEventListener('input', () => ttBalance('m'));
 ttBalance('p'); ttUiSync();
+
+function ttTeacherJoin(team) {   // guru ikut bermain: masuk arena Tarik Tambang di tim pilihan
+  const ar = MP.ar; if (!ar || ar.mode !== 'tarik_tambang') return 'Buat room Tarik Tambang dan kirim kode dulu.';
+  if (EX.on) return 'Kamu sudah ada di arena.';
+  const qs = arQs(ar); if (!qs) return 'Data room tidak valid.';
+  if (CCTV.on) { try { cctvFree(); } catch (e) { /* abaikan */ } }
+  beginExam(ar.lab, ar.mode, { qs, rk: MP.code, startAt: Number(ar.startAt) || 0, tt: parseTT(ar.tt), team });
+  return '';
+}
+$('supJoinR').addEventListener('click', () => { const m = ttTeacherJoin(0); if (m) $('supMsg').textContent = m; else supOpen(false); });
+$('supJoinB').addEventListener('click', () => { const m = ttTeacherJoin(1); if (m) $('supMsg').textContent = m; else supOpen(false); });
 
 
 /* =====================================================================
@@ -3827,7 +3893,7 @@ function beginExam(lab, mode, opt) {   // opt = { qs, rk, startAt } untuk ujian 
     cd: mode === 'tenang' ? 0 : (opt && opt.startAt ? Math.max(2.5, (opt.startAt - mpNow()) / 1000) : (opt ? 9999 : 2.5)),
     hold: !!opt && mode !== 'tenang', gate: opt ? (opt.startAt > 0 ? 'count' : 'wait') : '', gn: -1, gs: 0, freeze: mode === 'tenang' || mode === 'ketik' || mode === 'tarik_tambang' || (!!opt && mode !== 'tenang'), startAt: opt && opt.startAt > 0 ? opt.startAt : 0 });
   auto = null; marker.visible = false;
-  if (tt0) TT = ttNew(ttCfg, !!opt);
+  if (tt0) { TT = ttNew(ttCfg, !!opt); if (opt && opt.team !== undefined) ttClaim(opt.team); }
   EX.rk = mode === 'tenang' || (tt0 && !opt) ? '' : (opt ? opt.rk : lab + '-' + mode); if (EX.rk && !joined) mpRaceSet(lab, mode, qs);
   fade(() => {
     document.body.classList.add('inexam'); document.body.classList.toggle('calm', mode === 'tenang'); document.body.classList.toggle('gate', !!EX.gate);
@@ -3878,6 +3944,7 @@ function gateTick() {
     const n = Math.ceil(left);
     if (n !== EX.gn) { EX.gn = n; gateShow('Bersiap… ujian dimulai bersama!', String(n), 'pulse'); if (n <= 5) speak(String(n)); else if (EX.gs < 2) { EX.gs = 2; speak('Ujian dimulai dalam ' + n + ' detik.'); } }
   } else if (EX.hold && EX.mode !== 'tenang') {                   // siswa yang masuk setelah mulai: masa siap 2,5 detik
+    if (EX.cd > 5) EX.cd = 2.5;   // sisa hitungan 9999 dari masa menunggu dibuang
     const n = Math.max(1, Math.ceil(EX.cd));
     if (n !== EX.gn) { EX.gn = n; gateShow('Ujian sudah berjalan. Bersiap!', String(n), 'pulse'); }
   } else gateEnd(true);
@@ -4269,7 +4336,7 @@ function exFrame(dt) {
   }
   if (EX.slip > 0) { EX.slip -= dt; rig.rotation.x = -1.25 * Math.sin(Math.PI * Math.max(0, 1 - EX.slip)); P.legL.rotation.x = Math.sin(t * 18) * 0.9; P.legR.rotation.x = -P.legL.rotation.x; if (EX.slip <= 0) rig.rotation.x = 0; }
   EX.rt -= dt;
-  if (EX.rt <= 0 && !EX.fin) {
+  if (EX.rt <= 0 && !EX.fin && EX.mode !== 'tarik_tambang') {
     EX.rt = 0.5; let rk, extra = '';
     if (zona) rk = 1 + EX.bots.filter((b) => b.score > EX.ok1).length + mpAheadS(EX.ok1);
     else { const me = -pos.z; rk = 1 + EX.bots.filter((b) => b.fin || -b.g.position.z > me).length + mpAhead(me); if (EX.mode === 'menara') extra = ' · ⬆️ ' + Math.round(pos.y) + ' m'; }
@@ -4403,7 +4470,7 @@ async function mpConnect() {
   D.onValue(D.ref(db, 'scores'), (s) => sbSet(s.val()));
 }
 function mpState() {
-  const o = mpState0(); if (TT && TT.room && EX.on && EX.mode === 'tarik_tambang') { o.tj = TT.tj; o.tc = TT.pubC; o.tw = TT.pubW; } return o;
+  const o = mpState0(); if (TT && TT.room && EX.on && EX.mode === 'tarik_tambang') { o.tj = TT.tjc || TT.joined; if (TT.slot >= 0) o.ts = TT.slot; o.tc = TT.pubC; o.tw = TT.pubW; } return o;
 }
 function mpState0() {
   const p = player.position;
@@ -4435,7 +4502,7 @@ function mpPlayers(snap) {
     }
     a.tx = cl(d.x); a.tz = cl(d.z); a.ty = Number(d.y) || 0; a.m = d.m ? 1 : 0;
     a.r = typeof d.r === 'string' ? d.r.slice(0, 12) : ''; a.f = !!d.f; a.s = Number(d.s) || 0; a.t = Number(d.t) || 0;
-    a.tj = Number(d.tj) || 0; a.tc = typeof d.tc === 'string' ? d.tc.slice(0, 420) : ''; a.tw = typeof d.tw === 'string' ? d.tw.slice(0, 420) : '';
+    a.tj = Number(d.tj) || 0; a.ts = typeof d.ts === 'number' ? d.ts : -1; a.tc = typeof d.tc === 'string' ? d.tc.slice(0, 420) : ''; a.tw = typeof d.tw === 'string' ? d.tw.slice(0, 420) : '';
     if (Number.isFinite(d.e) && d.e !== a.e) { a.e = d.e; const eid = d.e % 10; if (eid >= 1 && eid <= 6 && a.b) botEmoStart(a.b, eid); }   // emoticon teman
   }
   for (const [id, a] of MP.rem) {
@@ -5029,6 +5096,7 @@ $('supCloseRoom').addEventListener('click', async () => { try { await roomClose(
 const SUPW = { t: 0, seen: 0 };
 function arenaStudent() { for (const [id, a] of MP.rem) if (a.alive && a.k !== 1 && a.r) return id; return ''; }
 function supAuto(dt) {   // begitu siswa masuk arena setelah kode dikirim, guru otomatis ikut masuk untuk mengawasi
+  if (EX.on) return;
   if (!MP.ar || !MP.ar.sent || MP.ar.sent === SUPW.seen) return;
   SUPW.t -= dt; if (SUPW.t > 0) return; SUPW.t = 1;
   const id = arenaStudent();
