@@ -578,8 +578,14 @@
       <label>Jumlah Pengurangan (−) <input id="supTTM" type="number" min="0" max="30" value="5" inputmode="numeric" style="font:inherit;padding:6px;border:3px solid var(--line);border-radius:10px;width:100%;box-sizing:border-box"></label>
       <label>Tingkat Kesulitan <select id="supTTD"><option value="mudah">Mudah (angka 1–10, hasil 0–10)</option><option value="sedang" selected>Sedang (angka 1–20, hasil 0–30)</option><option value="sulit">Sulit (angka 10–99, hasil 0–150)</option></select></label>
       <label>Batas Tarikan Menang <select id="supTTW"><option value="4">±4 langkah</option><option value="5" selected>±5 langkah</option></select></label>
-      <label>Pembagian Tim <select id="supTTT"><option value="p" selected>Murid memilih sendiri (Merah atau Biru)</option><option value="a">Otomatis seimbang</option></select></label>
-      <div style="display:flex;gap:6px;margin-top:6px"><button class="t" id="supJoinR" type="button">🔴 Guru Ikut Tim Merah</button><button class="t" id="supJoinB" type="button">🔵 Guru Ikut Tim Biru</button></div>
+      <label>Pembagian Tim <select id="supTTT"><option value="g" selected>Guru mengatur tim murid</option><option value="p">Murid memilih sendiri (Merah atau Biru)</option><option value="a">Otomatis seimbang</option></select></label>
+      <div id="supTTG" hidden style="border:3px dashed var(--line);border-radius:12px;padding:6px 8px;margin:6px 0;background:#fff">
+        <strong>👥 Atur Tim Murid</strong>
+        <p id="supTTGc" class="supNote" style="margin:4px 0"></p>
+        <ul id="supTTL" style="list-style:none;margin:0;padding:0"></ul>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="t" id="supTTAuto" type="button">🎲 Bagi Rata Otomatis</button><button class="t" id="supTTClr" type="button">🧹 Kosongkan</button></div>
+        <small>Guru hanya mengatur dan mengawasi, tidak ikut bermain. Murid yang belum diatur dibagi otomatis saat pertandingan mulai. Tim terkunci setelah pertandingan berjalan.</small>
+      </div>
       <small>Jumlah (+) dan (−) otomatis saling menyeimbangkan sama dengan total soal. Soal dibuat sekali oleh guru agar semua tim memakai soal yang sama.</small>
     </div>
     <label>Teks Lomba Ketik (opsional, 1 kalimat per baris) <textarea id="supText" rows="3" maxlength="2000" placeholder="Kosong = kalimat acak bawaan. Hanya dipakai bila mode Lomba Ketik." style="font:inherit;padding:8px;border:3px solid var(--line);border-radius:12px;width:100%;box-sizing:border-box"></textarea></label>
@@ -2320,12 +2326,12 @@ function generateMathQuestions(o) {
   return out;
 }
 function parseTT(s) {   // "5,s,6,4,p" = batas menang, tingkat, jumlah tambah, jumlah kurang, pembagian tim (p murid memilih, a otomatis)
-  const m = /^([45]),([msk]),(\d{1,2}),(\d{1,2})(?:,([ap]))?$/.exec(String(s || ''));
+  const m = /^([45]),([msk]),(\d{1,2}),(\d{1,2})(?:,([apg]))?$/.exec(String(s || ''));
   if (!m) return { win: 5, diff: 'sedang', plus: 5, minus: 5, total: 10, tmode: 'p' };
   const plus = Number(m[3]), minus = Number(m[4]);
   return { win: Number(m[1]), diff: TT_DIFF[m[2]], plus, minus, total: Math.max(1, Math.min(30, plus + minus)), tmode: m[5] || 'p' };
 }
-const ttCfgString = (c) => c.win + ',' + TT_DIFFK[c.diff] + ',' + c.plus + ',' + c.minus + ',' + (c.tmode === 'a' ? 'a' : 'p');
+const ttCfgString = (c) => c.win + ',' + TT_DIFFK[c.diff] + ',' + c.plus + ',' + c.minus + ',' + (c.tmode === 'a' || c.tmode === 'g' ? c.tmode : 'p');
 
 /* ---------- penyelesai tali: murni dari data klaim (sama di semua perangkat) ---------- */
 function ttResolve(cl, wr, N, win, me) {
@@ -2519,14 +2525,15 @@ function ttBotTick() {
 /* ---------- pemilih tim ---------- */
 function ttPickUI() {
   const T = TT, box = $('ttPick'), owners = ttOwnersMap(); let r = 0, b = 0; for (const [id] of owners) if (id % 2 === 0) r++; else b++;
-  const show = !T.over && (T.slot < 0 || !T.started) && !(EX.room && T.tmode === 'a');
-  const sig = show + '|' + T.slot + '|' + r + '|' + b + '|' + T.watch + '|' + T.started;
+  const show = !T.over && (T.slot < 0 || !T.started) && !(EX.room && T.tmode === 'a'), act = !EX.room || T.tmode === 'p';
+  const sig = show + '|' + T.slot + '|' + r + '|' + b + '|' + T.watch + '|' + T.started + '|' + act;
   if (sig === T.pickSig) return; T.pickSig = sig;
   box.hidden = !show; if (!show) return;
-  $('ttPickT').textContent = T.slot < 0 ? 'Pilih tim kamu' : 'Kamu di Tim ' + TT_TEAM[T.slot % 2] + '. Boleh ganti sebelum mulai.';
+  $('ttPickT').textContent = act ? (T.slot < 0 ? 'Pilih tim kamu' : 'Kamu di Tim ' + TT_TEAM[T.slot % 2] + '. Boleh ganti sebelum mulai.') : (T.slot < 0 ? 'Menunggu guru menentukan timmu…' : 'Kamu di Tim ' + TT_TEAM[T.slot % 2] + ' (ditentukan guru).');
+  box.querySelector('.ttRow').hidden = !act;
   $('ttRn').textContent = r + ' pemain'; $('ttBn').textContent = b + ' pemain';
   $('ttR').setAttribute('aria-pressed', String(T.slot >= 0 && T.slot % 2 === 0)); $('ttB').setAttribute('aria-pressed', String(T.slot >= 0 && T.slot % 2 === 1));
-  $('ttW').hidden = !EX.room || T.watch || T.slot >= 0;
+  $('ttW').hidden = !act || !EX.room || T.watch || T.slot >= 0;
 }
 function ttPick(team) {
   const T = TT; if (!T || T.over) return;
@@ -2538,10 +2545,22 @@ $('ttB').addEventListener('click', () => ttPick(1));
 $('ttW').addEventListener('click', () => { if (TT) { TT.watch = true; TT.pickSig = ''; speak('Kamu menonton dulu.'); } });
 
 /* ---------- frame: slot, bot, spring tali, posisi ---------- */
+function ttRopeStep(dt) {   // pegas tali + posisi cincin dan bot
+  const T = TT, target = (T.rs ? T.rs.rope : 0) * TT_STEP, acc = (target - T.ropeX) * 85 - T.ropeV * 13;
+  T.ropeV += acc * dt; T.ropeX += T.ropeV * dt; T.ropeG.position.x = T.ropeX;
+  for (let s = 0; s < 4; s++) {
+    T.rings[s].position.x = TT_SLOTX[s] + T.ropeX; T.pull[s] += (0 - T.pull[s]) * Math.min(1, dt * 3.2);
+    const b = T.bots[s]; if (b) { b.g.position.x = AX + TT_SLOTX[s] + T.ropeX; b.g.position.z = T.zoff - 0.5; }
+  }
+}
 function ttFrame(dt) {
   const T = TT; if (!T || !arena) return;
   if (T.slot >= 0) { const o = ttOwnersMap().get(T.slot); if (o && !o.me) ttClaim(T.pref >= 0 ? T.pref : T.slot % 2); }   // kalah klaim: pindah ke slot kosong lain
   if (T.slot < 0 && !T.watch && EX.room && T.tmode === 'a') ttClaim(ttAutoTeam());
+  if (EX.room && T.tmode === 'g' && (!T.started || T.slot < 0) && performance.now() - T.wantAt > 500) {   // guru yang menentukan tim murid
+    T.wantAt = performance.now(); const want = parseTm(MP.ar && MP.ar.tm).get(MP.name || ACC.u);
+    if (want !== undefined && (T.slot < 0 || T.slot % 2 !== want)) ttClaim(want);
+  }
   ttActors(); arena.position.z = T.zoff;
   if (!T.started) {
     const ready = EX.cd <= 0 && !EX.hold && !EX.gate;
@@ -2555,14 +2574,10 @@ function ttFrame(dt) {
     if (!T.rs) ttSync();
     ttMerge(); ttBotTick(); ttSync();
   }
-  ttPickUI();
-  const target = (T.rs ? T.rs.rope : 0) * TT_STEP, acc = (target - T.ropeX) * 85 - T.ropeV * 13;
-  T.ropeV += acc * dt; T.ropeX += T.ropeV * dt; T.ropeG.position.x = T.ropeX;
-  for (let s = 0; s < 4; s++) { T.rings[s].position.x = TT_SLOTX[s] + T.ropeX; T.pull[s] += (0 - T.pull[s]) * Math.min(1, dt * 3.2); }
+  ttPickUI(); ttRopeStep(dt);
   const px = AX + (T.me >= 0 ? TT_SLOTX[T.me] + T.ropeX : 0), pz = T.zoff + (T.me >= 0 ? -0.5 : 4.5);
   const face = T.me >= 0 ? (T.me % 2 === 0 ? Math.PI / 2 : -Math.PI / 2) : 0;
   player.position.set(px, 0, pz); state.speed = 0; state.yaw = face; state.dirX = Math.sin(face); state.dirZ = Math.cos(face); player.rotation.y = face;
-  for (let s = 0; s < 4; s++) { const b = T.bots[s]; if (b) { b.g.position.x = AX + TT_SLOTX[s] + T.ropeX; b.g.position.z = T.zoff - 0.5; } }
   T.camT.x += (AX + T.ropeX * 0.35 - T.camT.x) * Math.min(1, dt * 3); T.camT.z = T.zoff;
   if (T.over) T.tover += dt;
 }
@@ -2590,7 +2605,8 @@ function ttPose(dt) {
   if (T.myBub) { T.myBub.t += dt; const b = player.userData.ebub; if (b) { const e = Math.min(1, T.myBub.t / 0.2, (T.myBub.d - T.myBub.t) / 0.25); const k = 1.1 * Math.max(0.01, e); b.scale.set(k, k, 1); } if (T.myBub.t >= T.myBub.d) { hideBubble(player); T.myBub = null; } }
 }
 function ttConclude() {
-  const T = TT, rs = T.rs; T.over = true; T.tover = 0; EX.fin = true; EX.freeze = true;
+  const T = TT, rs = T.rs; if (T.spec) { T.over = true; return; }
+  T.over = true; T.tover = 0; EX.fin = true; EX.freeze = true;
   const mt = T.me >= 0 ? T.me % 2 : -1, tot = rs.pulls[0] + rs.pulls[1];
   T.score = mt < 0 ? 0 : Math.round((100 * rs.pulls[mt]) / Math.max(1, tot));
   const rank = mt < 0 ? 0 : rs.winner === -1 || rs.winner === mt ? 1 : 2;
@@ -2606,10 +2622,10 @@ function ttResultText() {
 }
 function ttCleanup() {
   if (!TT) return; for (let s = 0; s < 4; s++) { try { ttDropBot(s); } catch (e) { /* abaikan */ } }
-  $('ttPick').hidden = true; TT = null; MP.ttDirty = true;
+  $('ttPick').hidden = true; if (TT.spec) { EX.spec = false; EX.room = false; EX.rk = ''; } TT = null; MP.ttDirty = true;
 }
 function ttNew(cfg, room) {
-  return { win: cfg.win, diff: cfg.diff, tmode: cfg.tmode === 'a' ? 'a' : 'p', N: EX.qs.length, room, started: false, over: false, t0: 0, joined: Math.round(mpNow()), late: !!room && EX.startAt > 0 && mpNow() > EX.startAt,
+  return { win: cfg.win, diff: cfg.diff, tmode: cfg.tmode === 'a' || cfg.tmode === 'g' ? cfg.tmode : 'p', wantAt: 0, spec: false, N: EX.qs.length, room, started: false, over: false, t0: 0, joined: Math.round(mpNow()), late: !!room && EX.startAt > 0 && mpNow() > EX.startAt,
     slot: -1, tjc: 0, pref: -1, watch: false, G: 0, me: -1, zoff: 0, act: [null, null, null, null], host: true, bots: [null, null, null, null], bd: {}, pc: new Map(),
     cl: new Map(), wr: [], wrSeen: new Set(), myC: [], myW: [], botC: [], botW: [], pubC: '', pubW: '', rs: null, qShown: -1, regroup: false, sig: '', pickSig: '',
     pull: [0, 0, 0, 0], ropeX: 0, ropeV: 0, ropeG: null, rings: [], camT: new THREE.Vector3(AX, 0.9, 0), myBub: null, score: 0, tover: 0, msg: '' };
@@ -2617,11 +2633,11 @@ function ttNew(cfg, room) {
 /* ---------- panel guru: pengaturan Tarik Tambang ---------- */
 function ttReadCfg() {
   const total = Number($('supTTN').value) || 10; let plus = Math.max(0, Math.min(total, Number($('supTTP').value) || 0));
-  return { total, plus, minus: total - plus, diff: $('supTTD').value, win: Number($('supTTW').value) === 4 ? 4 : 5, tmode: $('supTTT').value === 'a' ? 'a' : 'p' };
+  return { total, plus, minus: total - plus, diff: $('supTTD').value, win: Number($('supTTW').value) === 4 ? 4 : 5, tmode: ['a', 'g'].includes($('supTTT').value) ? $('supTTT').value : 'p' };
 }
 function ttUiSync() {
-  const on = $('supMode').value === 'tarik_tambang';
-  $('supTT').hidden = !on; $('supN').parentElement.hidden = on;
+  const on = $('supMode').value === 'tarik_tambang', mode = MP.ar && MP.ar.mode === 'tarik_tambang' ? parseTT(MP.ar.tt).tmode : $('supTTT').value;
+  $('supTT').hidden = !on; $('supN').parentElement.hidden = on; ttListSig = ''; ttTeamListRefresh(); void mode;
 }
 function ttBalance(src) {   // jumlah (+) dan (-) selalu sama dengan total soal
   const total = Number($('supTTN').value) || 10; let p = Number($('supTTP').value), m = Number($('supTTM').value);
@@ -2629,22 +2645,67 @@ function ttBalance(src) {   // jumlah (+) dan (-) selalu sama dengan total soal
   if (src === 'm') { m = Math.max(0, Math.min(total, m)); p = total - m; } else { p = Math.max(0, Math.min(total, p)); m = total - p; }
   $('supTTP').value = p; $('supTTM').value = m;
 }
-$('supMode').addEventListener('change', ttUiSync);
+$('supMode').addEventListener('change', ttUiSync); $('supTTT').addEventListener('change', ttUiSync);
 $('supTTN').addEventListener('change', () => ttBalance('p'));
 $('supTTP').addEventListener('input', () => ttBalance('p'));
 $('supTTM').addEventListener('input', () => ttBalance('m'));
-ttBalance('p'); ttUiSync();
+ttBalance('p');
 
-function ttTeacherJoin(team) {   // guru ikut bermain: masuk arena Tarik Tambang di tim pilihan
-  const ar = MP.ar; if (!ar || ar.mode !== 'tarik_tambang') return 'Buat room Tarik Tambang dan kirim kode dulu.';
-  if (EX.on) return 'Kamu sudah ada di arena.';
-  const qs = arQs(ar); if (!qs) return 'Data room tidak valid.';
-  if (CCTV.on) { try { cctvFree(); } catch (e) { /* abaikan */ } }
-  beginExam(ar.lab, ar.mode, { qs, rk: MP.code, startAt: Number(ar.startAt) || 0, tt: parseTT(ar.tt), team });
-  return '';
+/* ---------- pengawas (guru): melihat pertandingan murid tanpa ikut bermain ---------- */
+function ttSpecStart(qs) {
+  Object.assign(EX, { mode: 'tarik_tambang', qs, spec: true, room: true, rk: MP.code, startAt: Number(MP.ar.startAt) || 0 });
+  TT = ttNew(parseTT(MP.ar.tt), true); TT.spec = true; TT.started = true; TT.t0 = EX.startAt || mpNow();
+  buildTarikTambang();
 }
-$('supJoinR').addEventListener('click', () => { const m = ttTeacherJoin(0); if (m) $('supMsg').textContent = m; else supOpen(false); });
-$('supJoinB').addEventListener('click', () => { const m = ttTeacherJoin(1); if (m) $('supMsg').textContent = m; else supOpen(false); });
+function ttSpecFrame(dt) {
+  const T = TT; if (!T || !T.spec || !arena) return;
+  const a = CCTV.follow ? MP.rem.get(CCTV.follow) : null;
+  if (a && a.ts >= 0 && Math.floor(a.ts / 4) !== T.G) {   // pindah ke lapangan murid yang disorot
+    T.G = Math.floor(a.ts / 4); T.zoff = -T.G * TT_ZSEP; T.camT.z = T.zoff; T.regroup = true; for (let s = 0; s < 4; s++) { T.act[s] = null; ttDropBot(s); }
+  }
+  arena.position.z = T.zoff; ttActors(); ttMerge(); if (!T.rs) ttSync(); ttSync(); ttRopeStep(dt);
+}
+/* ---------- panel guru: mengatur murid masuk tim Merah atau Biru ---------- */
+const SUP_TM = new Map();   // nama murid -> 0 (Merah) atau 1 (Biru)
+const ttTmString = () => [...SUP_TM].map(([n, t]) => n + ':' + t).join(',').slice(0, 420);
+function parseTm(s) {
+  const m = new Map();
+  for (const e of String(s || '').split(',')) { const p = e.split(':'); if (p.length === 2 && /^[a-z0-9]{3,16}$/.test(p[0]) && (p[1] === '0' || p[1] === '1')) m.set(p[0], Number(p[1])); }
+  return m;
+}
+async function ttPushTeams() {
+  if (!MP.ar) return; const str = ttTmString();
+  if (MP.on) { try { await FB.D.update(FB.D.ref(FB.db, 'activeRoom'), { tm: str }); } catch (e) { console.warn(e); $('supMsg').textContent = 'Gagal menyimpan pembagian tim (cek aturan database).'; } }
+  else { MP.ar.tm = str; try { localStorage.setItem(LSROOM, JSON.stringify(MP.ar)); } catch (e) { /* abaikan */ } }
+}
+let ttListSig = '';
+function ttTeamListRefresh() {
+  const box = $('supTTG'), on = $('supMode').value === 'tarik_tambang', md = MP.ar && MP.ar.mode === 'tarik_tambang' ? parseTT(MP.ar.tt).tmode : $('supTTT').value;
+  box.hidden = !(on && md === 'g'); if (box.hidden) return;
+  const names = new Set(SUP_TM.keys()), online = new Set();
+  for (const [, a] of MP.rem) if (a.alive && a.k !== 1 && a.nm) { names.add(a.nm); online.add(a.nm); }
+  const list = [...names].sort(), sig = list.map((n) => n + (online.has(n) ? '+' : '-') + (SUP_TM.has(n) ? SUP_TM.get(n) : 'x')).join('|');
+  if (sig === ttListSig) return; ttListSig = sig;
+  const ul = $('supTTL'); ul.textContent = '';
+  let r = 0, b = 0; for (const t of SUP_TM.values()) if (t === 0) r++; else b++;
+  $('supTTGc').textContent = list.length ? '🔴 Merah ' + r + ' · 🔵 Biru ' + b + ' · ' + list.length + ' murid' + (r > 2 || b > 2 ? ' (lebih dari 2 per tim: sisanya main di lapangan berikutnya)' : '') : 'Belum ada murid online. Murid yang masuk Taman akan muncul di sini.';
+  for (const n of list) {
+    const li = document.createElement('li'); li.style.cssText = 'display:flex;gap:6px;align-items:center;margin:4px 0';
+    const nm = document.createElement('span'); nm.style.cssText = 'flex:1;font-weight:800;' + (online.has(n) ? '' : 'opacity:.55'); nm.textContent = n + (online.has(n) ? '' : ' (offline)'); li.append(nm);
+    for (const [lab, val, col] of [['🔴', 0, '#dc2626'], ['🔵', 1, '#2563eb'], ['⚪', -1, '#64748b']]) {
+      const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = lab; bt.setAttribute('aria-label', n + (val === 0 ? ' masuk tim Merah' : val === 1 ? ' masuk tim Biru' : ' tanpa tim, dibagi otomatis'));
+      bt.setAttribute('aria-pressed', String(val === -1 ? !SUP_TM.has(n) : SUP_TM.get(n) === val)); bt.style.cssText = 'min-width:46px;min-height:40px;border:3px solid ' + col + ';border-radius:10px;background:' + (bt.getAttribute('aria-pressed') === 'true' ? col : '#fff') + ';font-size:18px;cursor:pointer';
+      bt.addEventListener('click', () => { if (val < 0) SUP_TM.delete(n); else SUP_TM.set(n, val); ttListSig = ''; ttTeamListRefresh(); ttPushTeams(); });
+      li.append(bt);
+    }
+    ul.append(li);
+  }
+}
+$('supTTAuto').addEventListener('click', () => {
+  const names = new Set(SUP_TM.keys()); for (const [, a] of MP.rem) if (a.alive && a.k !== 1 && a.nm) names.add(a.nm);
+  [...names].sort().forEach((n, i) => SUP_TM.set(n, i % 2)); ttListSig = ''; ttTeamListRefresh(); ttPushTeams();
+});
+$('supTTClr').addEventListener('click', () => { SUP_TM.clear(); ttListSig = ''; ttTeamListRefresh(); ttPushTeams(); });
 
 
 /* =====================================================================
@@ -3893,7 +3954,7 @@ function beginExam(lab, mode, opt) {   // opt = { qs, rk, startAt } untuk ujian 
     cd: mode === 'tenang' ? 0 : (opt && opt.startAt ? Math.max(2.5, (opt.startAt - mpNow()) / 1000) : (opt ? 9999 : 2.5)),
     hold: !!opt && mode !== 'tenang', gate: opt ? (opt.startAt > 0 ? 'count' : 'wait') : '', gn: -1, gs: 0, freeze: mode === 'tenang' || mode === 'ketik' || mode === 'tarik_tambang' || (!!opt && mode !== 'tenang'), startAt: opt && opt.startAt > 0 ? opt.startAt : 0 });
   auto = null; marker.visible = false;
-  if (tt0) { TT = ttNew(ttCfg, !!opt); if (opt && opt.team !== undefined) ttClaim(opt.team); }
+  if (tt0) TT = ttNew(ttCfg, !!opt);
   EX.rk = mode === 'tenang' || (tt0 && !opt) ? '' : (opt ? opt.rk : lab + '-' + mode); if (EX.rk && !joined) mpRaceSet(lab, mode, qs);
   fade(() => {
     document.body.classList.add('inexam'); document.body.classList.toggle('calm', mode === 'tenang'); document.body.classList.toggle('gate', !!EX.gate);
@@ -4924,7 +4985,7 @@ async function roomCreate(lab, mode, n, practice, ktext, ttc) {
   if (!qs.length) return { err: 'Belum ada soal untuk ' + (LAB_NAME[lab] || 'Lab ini') + '.' };
   while (qs.length > 1 && JSON.stringify(qs).length > QMAX) qs.pop();   // jaga batas ukuran data database
   const obj = { ch: await sha256('vokasi-room|' + code), lab, mode, n: qs.length, q: JSON.stringify(qs), hint: practice ? code : '', sent: 0, startAt: 0, h: MP.on ? FB.uid : 'local' };
-  if (mode === 'tarik_tambang') obj.tt = ttCfgString(ttc || { win: 5, diff: 'sedang', plus: 5, minus: 5 });
+  if (mode === 'tarik_tambang') { obj.tt = ttCfgString(ttc || { win: 5, diff: 'sedang', plus: 5, minus: 5 }); obj.tm = ttTmString(); }
   if (MP.on) { obj.t = FB.D.serverTimestamp(); await FB.D.set(FB.D.ref(FB.db, 'activeRoom'), obj); }
   else { obj.t = Date.now(); try { localStorage.setItem(LSROOM, JSON.stringify(obj)); } catch (e) { /* abaikan */ } MP.ar = obj; }
   MP.code = code; return { code, n: qs.length, lab };
@@ -4997,7 +5058,7 @@ function supMode(cctv) {
     if (MP.on && MP.me) MP.D.remove(MP.me).catch(() => {});            // Admin tidak terlihat siswa
   } else {
     player.visible = true; CCTV.follow = ''; Object.assign(BOUNDS, BOUNDS0);
-    if (arena && EX.spec) { disposeArena(); EX.spec = false; }
+    if (arena && EX.spec) { ttCleanup(); disposeArena(); EX.spec = false; }
     player.position.set(CCTV.saved ? CCTV.saved.x : 0, 0, CCTV.saved ? CCTV.saved.z : 12.6);
     if (MP.on) mpPush();
     snapCam();
@@ -5015,10 +5076,11 @@ function cctvSync() {               // bangun arena pengamat bila siswa yang dis
   if (CCTV.follow) { const a = MP.rem.get(CCTV.follow); r = a ? a.r : ''; }
   if (r && MP.ar && !arena) {
     const qs = arQs(MP.ar);
-    if (qs && MP.ar.mode !== 'tenang') { Object.assign(EX, { mode: MP.ar.mode, qs, spec: true }); if (MP.ar.mode === 'tarik_tambang') buildTarikTambang(); else buildArena(); }
-  } else if (!r && arena && EX.spec) { disposeArena(); EX.spec = false; }
+    if (qs && MP.ar.mode !== 'tenang') { if (MP.ar.mode === 'tarik_tambang') ttSpecStart(qs); else { Object.assign(EX, { mode: MP.ar.mode, qs, spec: true }); buildArena(); } }
+  } else if (!r && arena && EX.spec) { ttCleanup(); disposeArena(); EX.spec = false; }
 }
 function cctvFrame(dt) {
+  if (TT && TT.spec) ttSpecFrame(dt);
   if (CCTV.follow && (Math.hypot(JOY.x, JOY.y) > 0.3 || kb.up || kb.down || kb.left || kb.right)) cctvFree();
   CCTV.t -= dt; if (CCTV.t <= 0) { CCTV.t = 1; cctvSync(); if (supVis()) supRefresh(); }
 }
@@ -5026,8 +5088,9 @@ const skw = () => (MP.ar && MP.ar.mode === 'ketik' ? 'kalimat ' : 'skor ');
 const supCap = (s) => ({ lari: 'Lari Kilat', jembatan: 'Jembatan', pulau: 'Lompat Pulau', menara: 'Menara IT', zona: 'Sortir Paket', tenang: 'Ujian Tenang', ketik: 'Lomba Ketik' }[s] || s);
 function supRefresh() {
   if (!supVis()) return;
+  ttTeamListRefresh();
   const items = [];
-  for (const [id, a] of MP.rem) if (a.alive && a.k !== 1) items.push({ id, nm: a.nm, st: a.r ? '🎮 Arena ' + a.r : '🌳 Taman', s: a.s, f: a.f, arena: !!a.r });
+  for (const [id, a] of MP.rem) if (a.alive && a.k !== 1) items.push({ id, nm: a.nm, st: a.r ? '🎮 Arena ' + a.r + (a.ts >= 0 ? (a.ts % 2 === 0 ? ' · 🔴 Merah' : ' · 🔵 Biru') : '') : '🌳 Taman', s: a.s, f: a.f, arena: !!a.r });
   if (MP.sim) MP.cb.forEach((b, i) => items.push({ id: 'bot:' + i, nm: NAMES[i], st: '🌳 Taman (simulasi)', s: 0, f: false, arena: false }));
   $('supCount').textContent = '(' + items.length + ')';
   const ul = $('supList'); ul.textContent = '';
@@ -5369,7 +5432,7 @@ function update(dt) {
   exFrame(dt);
   mpFrame(dt);
   emoFrame(dt);
-  if (TT && EX.on && EX.mode === 'tarik_tambang') ttPose(dt);
+  if (TT && ((EX.on && EX.mode === 'tarik_tambang') || TT.spec)) ttPose(dt);
   worldFrame(dt);
   envFrame(dt);
 
